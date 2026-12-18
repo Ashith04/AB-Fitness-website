@@ -14,8 +14,11 @@ import akshithaImg from "@/imports/Akshitha.jpeg"
 import prakashImg from "@/imports/Prakash P.jpeg"
 import vishnuImg from "@/imports/Vishnu.jpeg"
 import gymVideo from "@/imports/Derelekatte video.mp4"
+import influReelVideo from "@/imports/ab_fitness_influ2.mp4"
+import influReelVideo1 from "@/imports/ab_fitness_influ.mp4"
 import abtImg from "@/imports/ABabt.jpeg"
 import eventFlyerImg from "@/imports/IMG-20260816-WA0003-1.jpg"
+import newYearOfferPoster from "@/imports/new-year-offer-deralakatte.jpg"
 
 // ─── THEME SYSTEM ─────────────────────────────────────────────────────────────
 type Colors = {
@@ -1672,25 +1675,75 @@ function Heading({
   )
 }
 
-// ─── ABOUT ────────────────────────────────────────────────────────────────────
-function About() {
-  const c = useC()
-  const [open, setOpen] = useState<number | null>(0)
+// ─── ABOUT & REELS ────────────────────────────────────────────────────────────
+type ReelItem = {
+  id: string
+  src: string
+  title: string
+  subtitle: string
+  badge: string
+  tag: string
+  isVertical?: boolean
+}
+
+const GYM_REELS: ReelItem[] = [
+  {
+    id: "tour",
+    src: gymVideo,
+    title: "Watch AB Fitness Hub in Action",
+    subtitle: "Deralakatte, Mangalore • Modern Facilities • Strength • Cardio",
+    badge: "Gym Tour",
+    tag: "HD Video",
+    isVertical: false,
+  },
+  {
+    id: "influ-reel-2",
+    src: influReelVideo,
+    title: "AB Fitness Hub Deralakatte Reel",
+    subtitle: "Deralakatte, Mangalore • Training • Energy • Community",
+    badge: "Featured Reel",
+    tag: "Reel",
+    isVertical: true,
+  },
+  {
+    id: "influ-reel-1",
+    src: influReelVideo1,
+    title: "AB Fitness Hub Influencer Reel",
+    subtitle: "Deralakatte, Mangalore • Workouts • Strength • Lifestyle",
+    badge: "Creator Reel",
+    tag: "Reel",
+    isVertical: true,
+  },
+]
+
+function ReelPlayerCard({
+  reel,
+  c,
+  onPlayingChange,
+}: {
+  reel: ReelItem
+  c: Colors
+  onPlayingChange?: (playing: boolean) => void
+}) {
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
   const [progress, setProgress] = useState(0)
-  const [liked, setLiked] = useState(false)
-  const [likeCount, setLikeCount] = useState(482)
   const videoRef = useRef<HTMLVideoElement>(null)
 
   const togglePlay = () => {
     const v = videoRef.current
     if (!v) return
     if (v.paused) {
-      v.play().then(() => setPlaying(true)).catch(() => {})
+      v.play()
+        .then(() => {
+          setPlaying(true)
+          onPlayingChange?.(true)
+        })
+        .catch(() => {})
     } else {
       v.pause()
       setPlaying(false)
+      onPlayingChange?.(false)
     }
   }
 
@@ -1702,20 +1755,263 @@ function About() {
     setMuted(!muted)
   }
 
-  const handleLike = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    setLiked((prev) => {
-      const next = !prev
-      setLikeCount((count) => (next ? count + 1 : count - 1))
-      return next
-    })
-  }
-
   const handleTimeUpdate = () => {
     const v = videoRef.current
     if (!v || !v.duration) return
     setProgress((v.currentTime / v.duration) * 100)
   }
+
+  return (
+    <div
+      className={`relative group w-full ${
+        reel.isVertical ? "max-w-[340px] mx-auto" : ""
+      }`}
+    >
+      <div
+        className="absolute -inset-4 rounded-[32px] opacity-30 blur-3xl pointer-events-none transition-opacity duration-500 group-hover:opacity-50"
+        style={{
+          background: `radial-gradient(ellipse 70% 60% at 50% 50%, ${c.orange}66 0%, transparent 75%)`,
+        }}
+      />
+
+      <div
+        className={`relative ${
+          reel.isVertical ? "aspect-[9/16]" : "aspect-video"
+        } w-full rounded-[24px] sm:rounded-[28px] overflow-hidden cursor-pointer select-none bg-black shadow-2xl transition-all duration-300`}
+        style={{
+          border: `2px solid ${c.isDark ? c.orange + "44" : "rgba(0,0,0,0.12)"}`,
+          boxShadow: c.isDark
+            ? `0 0 50px ${c.orange}1f, 0 24px 48px rgba(0,0,0,0.85)`
+            : "0 16px 40px rgba(0,0,0,0.15)",
+        }}
+        onClick={togglePlay}
+      >
+        <video
+          ref={videoRef}
+          src={reel.src}
+          className="w-full h-full object-cover block"
+          playsInline
+          loop
+          muted={muted}
+          onTimeUpdate={handleTimeUpdate}
+          onEnded={() => {
+            setPlaying(false)
+            onPlayingChange?.(false)
+          }}
+        />
+
+        {/* Top Badge + Mute Toggle */}
+        <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
+          <span
+            className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider text-white bg-black/60 backdrop-blur-md border border-white/15"
+          >
+            {reel.badge}
+          </span>
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute audio" : "Mute audio"}
+            className="pointer-events-auto w-10 h-10 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md flex items-center justify-center text-white border border-white/15 shadow-xl transition-transform hover:scale-105 active:scale-95"
+          >
+            {muted ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+            )}
+          </button>
+        </div>
+
+        {/* Center Play/Pause Overlay */}
+        <div
+          className={`absolute inset-0 flex items-center justify-center transition-all duration-300 z-10 ${
+            playing
+              ? "opacity-0 group-hover:opacity-100 bg-black/25"
+              : "opacity-100 bg-black/35"
+          }`}
+        >
+          <div
+            className="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center text-white transition-all duration-300 group-hover:scale-110 shadow-2xl backdrop-blur-md"
+            style={{
+              background: c.orange,
+              boxShadow: `0 0 45px ${c.orange}aa`,
+            }}
+          >
+            {playing ? (
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+            ) : (
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" className="ml-1">
+                <polygon points="6,3 21,12 6,21" />
+              </svg>
+            )}
+          </div>
+        </div>
+
+        {/* Bottom Frosted Info Badge */}
+        <div
+          className="absolute inset-x-0 bottom-0 pt-14 pb-4 px-4 sm:px-6 z-15 pointer-events-none flex flex-col justify-end"
+          style={{
+            background:
+              "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 65%, transparent 100%)",
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="text-white font-bold text-[14px] sm:text-[16px] drop-shadow-md flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#ff4800] animate-pulse shrink-0" />
+                {reel.title}
+              </div>
+              <div className="text-white/70 text-[11.5px] sm:text-[12.5px] font-light mt-0.5">
+                {reel.subtitle}
+              </div>
+            </div>
+            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-[11px] font-semibold shrink-0">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1 14.5v-9l6 4.5z" />
+              </svg>
+              {reel.tag}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Progress Bar */}
+        <div className="absolute bottom-0 left-0 right-0 h-[3.5px] bg-white/20 z-30">
+          <div
+            className="h-full transition-all duration-150"
+            style={{
+              width: `${progress}%`,
+              background: "linear-gradient(90deg, #ff4800, #ff8c00)",
+              boxShadow: "0 0 8px #ff4800",
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ReelHorizontalTrack({ c }: { c: Colors }) {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [isHovered, setIsHovered] = useState(false)
+  const [playingCount, setPlayingCount] = useState(0)
+  const isPaused = isHovered || playingCount > 0
+
+  useEffect(() => {
+    const el = trackRef.current
+    if (!el) return
+
+    let rafId = 0
+    let lastTime = performance.now()
+    const speedPxPerSec = 42
+
+    const step = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05)
+      lastTime = now
+
+      if (!isPaused) {
+        el.scrollLeft += speedPxPerSec * dt
+        const halfWidth = el.scrollWidth / 2
+        if (halfWidth > 0 && el.scrollLeft >= halfWidth) {
+          el.scrollLeft -= halfWidth
+        }
+      }
+      rafId = requestAnimationFrame(step)
+    }
+
+    rafId = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(rafId)
+  }, [isPaused])
+
+  const nudge = (direction: -1 | 1) => {
+    const el = trackRef.current
+    if (!el) return
+    el.scrollBy({ left: direction * 340, behavior: "smooth" })
+  }
+
+  const handlePlayingChange = (isPlaying: boolean) => {
+    setPlayingCount((prev) => Math.max(0, prev + (isPlaying ? 1 : -1)))
+  }
+
+  const loopedReels = [...GYM_REELS, ...GYM_REELS]
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={() => setIsHovered(true)}
+      onTouchEnd={() => setIsHovered(false)}
+    >
+      <div
+        ref={trackRef}
+        className="flex items-center gap-6 sm:gap-8 overflow-x-auto py-4 px-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {loopedReels.map((reel, idx) => (
+          <div
+            key={`${reel.id}-${idx}`}
+            className={`flex-none ${
+              reel.isVertical
+                ? "w-[260px] sm:w-[300px]"
+                : "w-[85vw] sm:w-[500px] md:w-[560px]"
+            }`}
+          >
+            <ReelPlayerCard
+              reel={reel}
+              c={c}
+              onPlayingChange={handlePlayingChange}
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="flex items-center justify-center gap-3 mt-4">
+        <button
+          type="button"
+          onClick={() => nudge(-1)}
+          aria-label="Scroll reels left"
+          className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+          style={{
+            background: c.card,
+            border: `1px solid ${c.border}`,
+            color: c.text,
+          }}
+        >
+          <ChevronLeft size={18} />
+        </button>
+        <span className="text-xs font-medium tracking-wide" style={{ color: c.muted }}>
+          {isPaused ? "Paused" : "Auto-scrolling"} &middot; Hover or tap a reel to watch
+        </span>
+        <button
+          type="button"
+          onClick={() => nudge(1)}
+          aria-label="Scroll reels right"
+          className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+          style={{
+            background: c.card,
+            border: `1px solid ${c.border}`,
+            color: c.text,
+          }}
+        >
+          <ChevronRight size={18} />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function About() {
+  const c = useC()
+  const [open, setOpen] = useState<number | null>(0)
   const items = [
     {
       icon: "shield",
@@ -1872,7 +2168,7 @@ function About() {
         </div>
       </div>
 
-      {/* ── CINEMATIC 16:9 LANDSCAPE VIDEO PLAYER ── */}
+      {/* ── GYM TOUR & REELS SHOWCASE ── */}
       <div className="mt-20 px-4 sm:px-6">
         <Reveal delay={100} className="text-center mb-8">
           <div
@@ -1891,7 +2187,7 @@ function About() {
             >
               <polygon points="5 3 19 12 5 21 5 3" />
             </svg>
-            Gym Tour Video
+            Gym Tour &amp; Reels
           </div>
           <h3
             className="text-2xl sm:text-3xl font-black uppercase tracking-tight"
@@ -1900,135 +2196,12 @@ function About() {
             Experience <span style={{ color: c.orange }}>AB Fitness Hub</span> In Action
           </h3>
           <p className="text-sm mt-1" style={{ color: c.muted }}>
-            Take a look inside our modern Deralakatte facility &middot; Tap anywhere to play with sound
+            Take a look inside our modern Deralakatte facility &amp; watch our latest reels &middot; Tap any video to play
           </p>
         </Reveal>
 
-        <Reveal delay={200} className="max-w-5xl mx-auto">
-          <div className="relative group w-full">
-            {/* Ambient backdrop glow for full-bleed cinematic feel */}
-            <div
-              className="absolute -inset-4 rounded-[32px] opacity-30 blur-3xl pointer-events-none transition-opacity duration-500 group-hover:opacity-50"
-              style={{
-                background: `radial-gradient(ellipse 70% 60% at 50% 50%, ${c.orange}66 0%, transparent 75%)`,
-              }}
-            />
-
-            {/* 16:9 Landscape Card Frame */}
-            <div
-              className="relative aspect-video w-full rounded-[24px] sm:rounded-[28px] overflow-hidden cursor-pointer select-none bg-black shadow-2xl transition-all duration-300"
-              style={{
-                border: `2px solid ${c.isDark ? c.orange + "44" : "rgba(0,0,0,0.12)"}`,
-                boxShadow: c.isDark
-                  ? `0 0 50px ${c.orange}1f, 0 24px 48px rgba(0,0,0,0.85)`
-                  : `0 16px 40px rgba(0,0,0,0.15)`,
-              }}
-              onClick={togglePlay}
-            >
-              {/* Full-bleed 16:9 Landscape Video - Completely fills frame with zero empty side bars */}
-              <video
-                ref={videoRef}
-                src={gymVideo}
-                className="w-full h-full object-cover block"
-                playsInline
-                loop
-                muted={muted}
-                onTimeUpdate={handleTimeUpdate}
-                onEnded={() => setPlaying(false)}
-              />
-
-              {/* Top Controls: Sound Mute/Unmute Toggle */}
-              <div className="absolute top-4 sm:top-6 right-4 sm:right-6 z-20">
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  aria-label={muted ? "Unmute audio" : "Mute audio"}
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/60 hover:bg-black/85 backdrop-blur-md flex items-center justify-center text-white border border-white/15 shadow-xl transition-transform hover:scale-105 active:scale-95"
-                >
-                  {muted ? (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                      <line x1="23" y1="9" x2="17" y2="15" />
-                      <line x1="17" y1="9" x2="23" y2="15" />
-                    </svg>
-                  ) : (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-
-              {/* Center Play/Pause Indicator Overlay */}
-              <div
-                className={`absolute inset-0 flex items-center justify-center transition-all duration-300 z-10 ${
-                  playing
-                    ? "opacity-0 group-hover:opacity-100 bg-black/25"
-                    : "opacity-100 bg-black/35"
-                }`}
-              >
-                <div
-                  className="w-18 h-18 sm:w-22 sm:h-22 rounded-full flex items-center justify-center text-white transition-all duration-300 group-hover:scale-110 shadow-2xl backdrop-blur-md"
-                  style={{
-                    background: c.orange,
-                    boxShadow: `0 0 45px ${c.orange}aa`,
-                  }}
-                >
-                  {playing ? (
-                    <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
-                      <rect x="6" y="4" width="4" height="16" rx="1" />
-                      <rect x="14" y="4" width="4" height="16" rx="1" />
-                    </svg>
-                  ) : (
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" className="ml-1">
-                      <polygon points="6,3 21,12 6,21" />
-                    </svg>
-                  )}
-                </div>
-              </div>
-
-              {/* Bottom Frosted Info Badge */}
-              <div
-                className="absolute inset-x-0 bottom-0 pt-16 pb-5 px-5 sm:px-7 z-15 pointer-events-none flex flex-col justify-end"
-                style={{
-                  background:
-                    "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 65%, transparent 100%)",
-                }}
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-white font-bold text-[15px] sm:text-[17px] drop-shadow-md flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-[#ff4800] animate-pulse" />
-                      Watch AB Fitness Hub in Action
-                    </div>
-                    <div className="text-white/70 text-[12px] sm:text-[13px] font-light mt-0.5">
-                      Deralakatte, Mangalore &bull; Modern Facilities &bull; Strength &bull; Cardio
-                    </div>
-                  </div>
-                  <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-xs font-semibold">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1 14.5v-9l6 4.5z"/>
-                    </svg>
-                    HD Video
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Progress Bar */}
-              <div className="absolute bottom-0 left-0 right-0 h-[3.5px] bg-white/20 z-30">
-                <div
-                  className="h-full transition-all duration-150"
-                  style={{
-                    width: `${progress}%`,
-                    background: "linear-gradient(90deg, #ff4800, #ff8c00)",
-                    boxShadow: "0 0 8px #ff4800",
-                  }}
-                />
-              </div>
-            </div>
-          </div>
+        <Reveal delay={200} className="max-w-7xl mx-auto">
+          <ReelHorizontalTrack c={c} />
         </Reveal>
       </div>
     </Section>
@@ -4346,6 +4519,7 @@ function FAQ() {
 type EventItem = {
   id: string
   type: "upcoming" | "completed"
+  featured?: boolean
   title: string
   subtitle: string
   image: string
@@ -4361,6 +4535,29 @@ type EventItem = {
 }
 
 const EVENTS: EventItem[] = [
+  {
+    id: "new-year-offer-2026",
+    type: "upcoming",
+    featured: true,
+    title: "New Year Special Offer",
+    subtitle: "Start Strong... Live Fit...",
+    image: newYearOfferPoster,
+    date: "Limited Time New Year Offer",
+    time: "6 Months & 1 Year Plans",
+    location:
+      "Hotel Plaza Avenue, Beside Nitte University, Near Yenepoya Hospital, Deralakatte, Ullal, Karnataka 575018",
+    phone: "+91 7019844639",
+    description:
+      "Celebrate the New Year with exclusive discounted memberships at AB Fitness Hub, Deralakatte across General, Students, MMA, and Yoga programs.",
+    activities: [
+      "General: 6M ₹6,999 (₹9,000) · 1Y ₹9,999 (₹18,000)",
+      "Students: 6M ₹3,999 (₹7,200) · 1Y ₹6,999 (₹14,400)",
+      "MMA: 6M ₹6,999 (₹10,800) · 1Y ₹11,999 (₹21,600)",
+      "Yoga: 6M ₹6,999 (₹9,000) · 1Y ₹9,999 (₹18,000)",
+    ],
+    prize: "Special New Year Membership Pricing",
+    registrationUrl: "#contact",
+  },
   {
     id: "annual-2025",
     type: "completed",
@@ -4386,11 +4583,31 @@ const EVENTS: EventItem[] = [
 ]
 
 // ─── EVENTS ───────────────────────────────────────────────────────────────────
-function Events() {
+function Events({
+  tab: controlledTab,
+  setTab: setControlledTab,
+  highlightedId,
+}: {
+  tab?: "upcoming" | "completed"
+  setTab?: (t: "upcoming" | "completed") => void
+  highlightedId?: string | null
+}) {
   const c = useC()
-  const [tab, setTab] = useState<"upcoming" | "completed">("upcoming")
+  const [internalTab, setInternalTab] = useState<"upcoming" | "completed">("upcoming")
+  const [posterZoomSrc, setPosterZoomSrc] = useState<string | null>(null)
+  const tab = controlledTab ?? internalTab
+  const setTab = setControlledTab ?? setInternalTab
   const upcoming = EVENTS.filter((e) => e.type === "upcoming")
   const completed = EVENTS.filter((e) => e.type === "completed")
+
+  useEffect(() => {
+    if (!posterZoomSrc) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPosterZoomSrc(null)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [posterZoomSrc])
 
   return (
     <Section id="events" bg={c.surface} border>
@@ -4492,69 +4709,258 @@ function Events() {
                   </div>
                 </div>
               ) : (
-                <div className="grid md:grid-cols-2 gap-5">
-                  {upcoming.map((ev) => (
-                    <div
-                      key={ev.id}
-                      className="rounded-[20px] overflow-hidden"
-                      style={{
-                        background: c.card,
-                        border: `1px solid ${c.orange}44`,
-                      }}
-                    >
-                      {ev.image && (
-                        <img
-                          src={ev.image}
-                          alt={ev.title}
-                          className="w-full h-56 object-cover"
-                        />
-                      )}
-                      <div className="p-6">
-                        <div
-                          className="font-black text-[18px] uppercase mb-1"
-                          style={{
-                            fontFamily: "Barlow Condensed, sans-serif",
-                            color: c.text,
-                          }}
-                        >
-                          {ev.title}
-                        </div>
-                        <div
-                          className="text-[13px] font-semibold mb-4"
-                          style={{ color: c.orange }}
-                        >
-                          {ev.subtitle}
-                        </div>
-                        <div
-                          className="flex gap-4 text-[12px] mb-4"
-                          style={{ color: c.muted }}
-                        >
-                          <span className="flex items-center gap-1.5">
-                            <Icon name="calendar" size={13} color={c.orange} /> {ev.date}
-                          </span>
-                          <span className="flex items-center gap-1.5">
-                            <Icon name="time" size={13} color={c.cyan} /> {ev.time}
-                          </span>
-                        </div>
-                        <div
-                          className="text-[12px] mb-5 flex items-center gap-1.5"
-                          style={{ color: c.muted }}
-                        >
-                          <Icon name="location" size={13} color={c.orange} /> {ev.location}
-                        </div>
-                        {ev.registrationUrl && (
-                          <a
-                            href={ev.registrationUrl}
-                            className="inline-flex items-center gap-2 font-bold text-[13px] px-5 py-2.5 rounded-full text-white transition-all hover:scale-105"
-                            style={{ background: c.orange }}
+                <div className="space-y-8">
+                  {upcoming.map((ev) =>
+                    ev.featured ? (
+                      <div
+                        key={ev.id}
+                        id="new-year-offer-poster"
+                        className="rounded-[24px] overflow-hidden transition-all duration-500"
+                        style={{
+                          background: c.card,
+                          border:
+                            highlightedId === ev.id
+                              ? `2px solid ${c.orange}`
+                              : `1.5px solid ${c.orange}66`,
+                          boxShadow:
+                            highlightedId === ev.id
+                              ? `0 0 60px ${c.orange}55, 0 20px 50px rgba(0,0,0,0.45)`
+                              : c.isDark
+                                ? `0 0 45px ${c.orange}1a, 0 18px 40px rgba(0,0,0,0.4)`
+                                : `0 12px 36px ${c.orange}1f`,
+                        }}
+                      >
+                        <div className="grid lg:grid-cols-12 gap-0 items-stretch">
+                          {/* Left — Full Poster Preview */}
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Zoom ${ev.title} poster`}
+                            onClick={() => setPosterZoomSrc(ev.image)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault()
+                                setPosterZoomSrc(ev.image)
+                              }
+                            }}
+                            className="lg:col-span-5 relative group cursor-pointer overflow-hidden bg-black flex items-center justify-center p-3 sm:p-4"
                           >
-                            Register Now{" "}
-                            <Icon name="arrow" size={14} color="#fff" />
-                          </a>
-                        )}
+                            <img
+                              src={ev.image}
+                              alt={ev.title}
+                              className="w-full max-h-[540px] object-contain rounded-[14px] transition-transform duration-500 group-hover:scale-[1.02]"
+                            />
+                            <div className="absolute top-5 left-5">
+                              <span
+                                className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full text-white shadow-lg"
+                                style={{
+                                  background: `linear-gradient(135deg, ${c.orange}, #ff8c00)`,
+                                }}
+                              >
+                                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                                Highlighted Offer
+                              </span>
+                            </div>
+                            <div className="absolute bottom-5 right-5 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 text-white text-[11px] font-semibold border border-white/15 backdrop-blur-md opacity-90 group-hover:opacity-100 transition-opacity">
+                              <ZoomIn size={13} />
+                              Tap to Enlarge
+                            </div>
+                          </div>
+
+                          {/* Right — Event & Offer Details */}
+                          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2 mb-3">
+                                <span
+                                  className="text-[11px] font-black uppercase tracking-[0.25em] px-3 py-1 rounded-full"
+                                  style={{
+                                    background: `${c.orange}18`,
+                                    color: c.orange,
+                                    border: `1px solid ${c.orange}44`,
+                                  }}
+                                >
+                                  AB Fitness Hub · Deralakatte
+                                </span>
+                                <span
+                                  className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full"
+                                  style={{
+                                    background: `${c.cyan}14`,
+                                    color: c.cyan,
+                                    border: `1px solid ${c.cyan}33`,
+                                  }}
+                                >
+                                  {ev.date}
+                                </span>
+                              </div>
+
+                              <h3
+                                className="font-black text-[28px] sm:text-[34px] leading-tight uppercase mb-1"
+                                style={{
+                                  fontFamily: "Barlow Condensed, sans-serif",
+                                  color: c.text,
+                                }}
+                              >
+                                {ev.title}
+                              </h3>
+                              <div
+                                className="text-[15px] font-bold mb-4"
+                                style={{ color: c.orange }}
+                              >
+                                {ev.subtitle}
+                              </div>
+
+                              <p
+                                className="text-[14px] leading-relaxed mb-6"
+                                style={{ color: c.muted }}
+                              >
+                                {ev.description}
+                              </p>
+
+                              {/* Special Offer Breakdown */}
+                              <div className="mb-6">
+                                <div
+                                  className="text-[11px] font-black uppercase tracking-widest mb-3"
+                                  style={{ color: c.muted }}
+                                >
+                                  Special Offer Plans
+                                </div>
+                                <div className="grid sm:grid-cols-2 gap-2.5">
+                                  {ev.activities.map((item) => (
+                                    <div
+                                      key={item}
+                                      className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl text-[12.5px] font-semibold"
+                                      style={{
+                                        background: c.surface,
+                                        border: `1px solid ${c.border}`,
+                                        color: c.text,
+                                      }}
+                                    >
+                                      <span
+                                        className="w-2 h-2 rounded-full mt-1.5 shrink-0"
+                                        style={{ background: c.orange }}
+                                      />
+                                      <span>{item}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div>
+                              <div
+                                className="text-[12px] mb-5 flex flex-wrap items-center gap-3"
+                                style={{ color: c.muted }}
+                              >
+                                <span className="flex items-center gap-1.5">
+                                  <Icon name="location" size={13} color={c.orange} />
+                                  {ev.location}
+                                </span>
+                                <span style={{ color: c.border }}>·</span>
+                                <a
+                                  href={`tel:${ev.phone.replace(/\s+/g, "")}`}
+                                  className="flex items-center gap-1.5 font-semibold hover:underline"
+                                  style={{ color: c.cyan }}
+                                >
+                                  <Icon name="phone" size={13} color={c.cyan} />
+                                  {ev.phone}
+                                </a>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-3">
+                                {ev.registrationUrl && (
+                                  <a
+                                    href={ev.registrationUrl}
+                                    className="inline-flex items-center gap-2 font-bold text-[13px] px-6 py-3 rounded-full text-white transition-all hover:scale-105"
+                                    style={{
+                                      background: c.orange,
+                                      boxShadow: `0 6px 20px ${c.orange}44`,
+                                    }}
+                                  >
+                                    Claim Offer Now
+                                    <Icon name="arrow" size={14} color="#fff" />
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => setPosterZoomSrc(ev.image)}
+                                  className="inline-flex items-center gap-2 font-bold text-[13px] px-5 py-3 rounded-full transition-all hover:scale-105"
+                                  style={{
+                                    background: c.surface,
+                                    color: c.text,
+                                    border: `1px solid ${c.border}`,
+                                  }}
+                                >
+                                  <ZoomIn size={14} />
+                                  View Full Poster
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ) : (
+                      <div
+                        key={ev.id}
+                        className="rounded-[20px] overflow-hidden"
+                        style={{
+                          background: c.card,
+                          border: `1px solid ${c.orange}44`,
+                        }}
+                      >
+                        {ev.image && (
+                          <img
+                            src={ev.image}
+                            alt={ev.title}
+                            className="w-full h-56 object-cover"
+                          />
+                        )}
+                        <div className="p-6">
+                          <div
+                            className="font-black text-[18px] uppercase mb-1"
+                            style={{
+                              fontFamily: "Barlow Condensed, sans-serif",
+                              color: c.text,
+                            }}
+                          >
+                            {ev.title}
+                          </div>
+                          <div
+                            className="text-[13px] font-semibold mb-4"
+                            style={{ color: c.orange }}
+                          >
+                            {ev.subtitle}
+                          </div>
+                          <div
+                            className="flex gap-4 text-[12px] mb-4"
+                            style={{ color: c.muted }}
+                          >
+                            <span className="flex items-center gap-1.5">
+                              <Icon name="calendar" size={13} color={c.orange} /> {ev.date}
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <Icon name="time" size={13} color={c.cyan} /> {ev.time}
+                            </span>
+                          </div>
+                          <div
+                            className="text-[12px] mb-5 flex items-center gap-1.5"
+                            style={{ color: c.muted }}
+                          >
+                            <Icon name="location" size={13} color={c.orange} /> {ev.location}
+                          </div>
+                          {ev.registrationUrl && (
+                            <a
+                              href={ev.registrationUrl}
+                              className="inline-flex items-center gap-2 font-bold text-[13px] px-5 py-2.5 rounded-full text-white transition-all hover:scale-105"
+                              style={{ background: c.orange }}
+                            >
+                              Register Now{" "}
+                              <Icon name="arrow" size={14} color="#fff" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  )}
                 </div>
               )}
             </Reveal>
@@ -4578,6 +4984,29 @@ function Events() {
           )}
         </div>
       </div>
+
+      {/* Poster Zoom Lightbox */}
+      {posterZoomSrc && (
+        <div
+          className="fixed inset-0 z-[9999] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+          onClick={() => setPosterZoomSrc(null)}
+        >
+          <button
+            type="button"
+            aria-label="Close poster preview"
+            onClick={() => setPosterZoomSrc(null)}
+            className="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+          >
+            <X size={20} />
+          </button>
+          <img
+            src={posterZoomSrc}
+            alt="New Year Special Offer Poster"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl border border-white/15"
+          />
+        </div>
+      )}
     </Section>
   )
 }
@@ -5368,6 +5797,142 @@ function Footer() {
   )
 }
 
+// ─── EVENT OFFER POPUP ───────────────────────────────────────────────────────
+function EventOfferPopup({
+  onClose,
+  onViewPoster,
+}: {
+  onClose: () => void
+  onViewPoster: () => void
+}) {
+  const c = useC()
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [onClose])
+
+  return (
+    <div
+      className="fixed inset-0 z-[9990] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="offer-popup-title"
+    >
+      <div
+        className="relative w-full max-w-2xl rounded-[24px] overflow-hidden shadow-2xl"
+        style={{
+          background: c.card,
+          border: `1.5px solid ${c.orange}77`,
+          boxShadow: `0 0 60px ${c.orange}33, 0 24px 64px rgba(0,0,0,0.65)`,
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close offer popup"
+          className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center border border-white/15 transition-colors"
+        >
+          <X size={18} />
+        </button>
+
+        <div className="grid sm:grid-cols-12 items-stretch">
+          <div className="sm:col-span-5 bg-black flex items-center justify-center p-3">
+            <img
+              src={newYearOfferPoster}
+              alt="AB Fitness Hub Deralakatte New Year Special Offer Poster"
+              className="w-full max-h-[300px] sm:max-h-[380px] object-contain rounded-[14px]"
+            />
+          </div>
+
+          <div className="sm:col-span-7 p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div
+                className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-3"
+                style={{
+                  background: `${c.orange}1a`,
+                  color: c.orange,
+                  border: `1px solid ${c.orange}44`,
+                }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: c.orange }} />
+                New Year Special Offer
+              </div>
+
+              <h2
+                id="offer-popup-title"
+                className="font-black text-[26px] sm:text-[30px] leading-tight uppercase mb-2"
+                style={{
+                  fontFamily: "Barlow Condensed, sans-serif",
+                  color: c.text,
+                }}
+              >
+                Start Strong... <span style={{ color: c.orange }}>Live Fit...</span>
+              </h2>
+
+              <p
+                className="text-[13.5px] leading-relaxed mb-4"
+                style={{ color: c.muted }}
+              >
+                Exclusive New Year membership pricing is now live at{" "}
+                <strong style={{ color: c.text }}>AB Fitness Hub, Deralakatte</strong>{" "}
+                for General, Students, MMA &amp; Yoga plans.
+              </p>
+
+              <div
+                className="rounded-xl p-3 mb-5 text-[12px] space-y-1"
+                style={{
+                  background: c.surface,
+                  border: `1px solid ${c.border}`,
+                  color: c.text,
+                }}
+              >
+                <div>
+                  <strong style={{ color: c.orange }}>Students:</strong> 6M ₹3,999 · 1Y ₹6,999
+                </div>
+                <div>
+                  <strong style={{ color: c.orange }}>General &amp; Yoga:</strong> 6M ₹6,999 · 1Y ₹9,999
+                </div>
+                <div>
+                  <strong style={{ color: c.orange }}>MMA:</strong> 6M ₹6,999 · 1Y ₹11,999
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onViewPoster}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 font-bold text-[13px] px-5 py-3 rounded-full text-white transition-transform hover:scale-105 cursor-pointer"
+                style={{
+                  background: c.orange,
+                  boxShadow: `0 6px 20px ${c.orange}44`,
+                }}
+              >
+                View Poster in Events
+                <Icon name="arrow" size={14} color="#fff" />
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="text-[12.5px] font-semibold px-3 py-2 rounded-full transition-colors cursor-pointer"
+                style={{ color: c.muted }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ─── APP ROOT ─────────────────────────────────────────────────────────────────
 function AppInner() {
   const c = useC()
@@ -5379,6 +5944,33 @@ function AppInner() {
       return false
     }
   })
+
+  const [showOfferPopup, setShowOfferPopup] = useState(false)
+  const [eventsTab, setEventsTab] = useState<"upcoming" | "completed">("upcoming")
+  const [highlightedEventId, setHighlightedEventId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (showIntro) return
+    const timer = window.setTimeout(() => {
+      setShowOfferPopup(true)
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [showIntro])
+
+  const handleGoToPoster = () => {
+    setShowOfferPopup(false)
+    setEventsTab("upcoming")
+    setHighlightedEventId("new-year-offer-2026")
+    window.setTimeout(() => {
+      const target =
+        document.getElementById("new-year-offer-poster") ||
+        document.getElementById("events")
+      target?.scrollIntoView({ behavior: "smooth", block: "center" })
+    }, 80)
+    window.setTimeout(() => {
+      setHighlightedEventId(null)
+    }, 4000)
+  }
 
   const handleIntroDone = () => {
     try {
@@ -5401,6 +5993,12 @@ function AppInner() {
       }}
     >
       {showIntro && <CinematicIntro onDone={handleIntroDone} />}
+      {!showIntro && showOfferPopup && (
+        <EventOfferPopup
+          onClose={() => setShowOfferPopup(false)}
+          onViewPoster={handleGoToPoster}
+        />
+      )}
       <Nav />
       <Hero />
       <Ticker />
@@ -5413,7 +6011,11 @@ function AppInner() {
       <Memberships />
       <Reviews />
       <Gallery />
-      <Events />
+      <Events
+        tab={eventsTab}
+        setTab={setEventsTab}
+        highlightedId={highlightedEventId}
+      />
       <FAQ />
       <CTABanner />
       <Contact />
