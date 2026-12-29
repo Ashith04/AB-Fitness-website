@@ -256,65 +256,21 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
 // ─── THEME TOGGLE ─────────────────────────────────────────────────────────────
 function ThemeToggle() {
   const { isDark, toggle } = useTheme();
+  const c = useC();
   return (
     <button
+      type="button"
       onClick={toggle}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? "Light mode" : "Dark mode"}
+      className="w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer"
       style={{
-        position: "relative",
-        display: "inline-flex",
-        alignItems: "center",
-        width: 62,
-        height: 30,
-        borderRadius: 15,
-        background: isDark ? "#1c1c1c" : "#e0e0e0",
-        border: `1.5px solid ${isDark ? "rgba(255,72,0,0.3)" : "rgba(0,0,0,0.15)"}`,
-        cursor: "pointer",
-        flexShrink: 0,
-        transition: "background 0.3s ease, border-color 0.3s ease",
+        background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
+        border: `1px solid ${c.border}`,
+        color: c.text,
       }}
     >
-      <span
-        style={{
-          position: "absolute",
-          left: 6,
-          display: "flex",
-          alignItems: "center",
-          opacity: isDark ? 1 : 0,
-          transition: "opacity 0.2s",
-        }}
-      >
-        <Moon size={11} color="#00d4ff" />
-      </span>
-      <span
-        style={{
-          position: "absolute",
-          right: 6,
-          display: "flex",
-          alignItems: "center",
-          opacity: isDark ? 0 : 1,
-          transition: "opacity 0.2s",
-        }}
-      >
-        <Sun size={11} color="#d93c08" />
-      </span>
-      <span
-        style={{
-          position: "absolute",
-          width: 22,
-          height: 22,
-          borderRadius: "50%",
-          background: isDark ? "#ff4800" : "#d93c08",
-          left: isDark ? 34 : 4,
-          transition: "left 0.3s cubic-bezier(0.34,1.56,0.64,1), background 0.3s",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          boxShadow: isDark ? "0 0 8px rgba(255,72,0,0.5)" : "0 1px 4px rgba(0,0,0,0.25)",
-        }}
-      >
-        {isDark ? <Moon size={11} color="#fff" /> : <Sun size={11} color="#fff" />}
-      </span>
+      {isDark ? <Sun size={16} /> : <Moon size={16} />}
     </button>
   );
 }

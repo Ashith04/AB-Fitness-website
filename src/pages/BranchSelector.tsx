@@ -1,75 +1,26 @@
 // Branch Selector - AB Fitness multi-branch landing
-import { useState, useEffect, createContext, useContext } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sun, Moon, MapPin, Dumbbell } from "lucide-react";
+import { MapPin, Dumbbell } from "lucide-react";
 import logoImg from "@/imports/image-10.png";
 import GymStatusBadge from "@/components/GymStatusBadge";
 import FreeTrialModal from "@/components/FreeTrialModal";
 import GoogleReviewsBadge from "@/components/GoogleReviewsBadge";
 
-type Colors = {
-  bg: string;
-  card: string;
-  surface: string;
-  orange: string;
-  cyan: string;
-  lime: string;
-  text: string;
-  muted: string;
-  border: string;
-  isDark: boolean;
-};
-const DARK: Colors = {
+const THEME = {
   bg: "#080808",
-  card: "#0f0f0f",
-  surface: "#161616",
+  cardBg: "#ffffff",
+  cardText: "#0d0d0d",
+  cardMuted: "#555555",
+  cardBorder: "rgba(0,0,0,0.08)",
   orange: "#ff4800",
-  cyan: "#00d4ff",
-  lime: "#b3ff00",
-  text: "#f0f0f0",
-  muted: "#888888",
-  border: "#ffffff10",
-  isDark: true,
-};
-const LIGHT: Colors = {
-  bg: "#f4f4f4",
-  card: "#ffffff",
-  surface: "#ebebeb",
-  orange: "#d93c08",
+  orangeDark: "#d93c08",
   cyan: "#007aaa",
-  lime: "#3d7000",
-  text: "#0d0d0d",
-  muted: "#666666",
-  border: "rgba(0,0,0,0.09)",
-  isDark: false,
+  heroText: "#ffffff",
+  heroMuted: "rgba(255,255,255,0.76)",
 };
-type TC = { isDark: boolean; toggle: () => void };
-const TCtx = createContext<TC>({ isDark: true, toggle: () => {} });
-const useTheme = () => useContext(TCtx);
-const useC = (): Colors => (useTheme().isDark ? DARK : LIGHT);
 
-function TP({ children }: { children: React.ReactNode }) {
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    try {
-      const s = localStorage.getItem("ab-theme");
-      if (s === "dark") return true;
-      if (s === "light") return false;
-    } catch {}
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
-  const toggle = () => {
-    document.documentElement.classList.add("theme-switching");
-    setIsDark((p) => {
-      const n = !p;
-      try {
-        localStorage.setItem("ab-theme", n ? "dark" : "light");
-      } catch {}
-      return n;
-    });
-    setTimeout(() => document.documentElement.classList.remove("theme-switching"), 450);
-  };
-  return <TCtx.Provider value={{ isDark, toggle }}>{children}</TCtx.Provider>;
-}
+const useC = () => THEME;
 
 function Logo({ size = 40 }: { size?: number }) {
   return (
@@ -307,23 +258,22 @@ function BranchCard({
       onClick={() => navigate(href)}
       className="group relative rounded-[28px] overflow-hidden cursor-pointer transition-all duration-500 hover:scale-[1.02]"
       style={{
-        background: c.isDark ? "rgba(15,15,15,0.75)" : "rgba(255,255,255,0.82)",
-        backdropFilter: "blur(16px)",
-        border: `1px solid ${c.isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.1)"}`,
-        boxShadow: c.isDark ? "0 0 40px rgba(0,0,0,0.5)" : "0 8px 32px rgba(0,0,0,0.15)",
+        background: "#ffffff",
+        border: "1px solid rgba(255,255,255,0.9)",
+        boxShadow: "0 20px 50px rgba(0,0,0,0.45)",
       }}
     >
       <div className="h-1.5 w-full" style={{ background: accent }} />
       <div
         className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
         style={{
-          background: `radial-gradient(ellipse at 50% 0%, ${accent}18 0%, transparent 60%)`,
+          background: `radial-gradient(ellipse at 50% 0%, ${accent}16 0%, transparent 60%)`,
         }}
       />
       {badge && (
         <div
           className="absolute top-5 right-5 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest"
-          style={{ background: `${accent}22`, color: accent, border: `1px solid ${accent}55` }}
+          style={{ background: `${accent}18`, color: accent, border: `1px solid ${accent}44` }}
         >
           {badge}
         </div>
@@ -332,14 +282,14 @@ function BranchCard({
         <div className="flex items-center gap-4 mb-6">
           <div
             className="w-16 h-16 rounded-[20px] flex items-center justify-center transition-transform group-hover:scale-110"
-            style={{ background: `${accent}18` }}
+            style={{ background: `${accent}14` }}
           >
             <Logo size={36} />
           </div>
           <div>
             <h2
               className="font-black text-[28px] sm:text-[36px] uppercase leading-none"
-              style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.text }}
+              style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.cardText }}
             >
               {name}
             </h2>
@@ -350,7 +300,9 @@ function BranchCard({
               >
                 <MapPin size={11} /> {location}
               </div>
-              <span className="opacity-30">•</span>
+              <span className="opacity-30" style={{ color: c.cardMuted }}>
+                •
+              </span>
               <GymStatusBadge
                 branch={name.toLowerCase() === "kavoor" ? "kavoor" : "deralakatte"}
                 variant="compact"
@@ -358,7 +310,7 @@ function BranchCard({
             </div>
           </div>
         </div>
-        <p className="text-[14px] leading-relaxed mb-8 max-w-sm" style={{ color: c.muted }}>
+        <p className="text-[14px] leading-relaxed mb-8 max-w-sm" style={{ color: c.cardMuted }}>
           {desc}
         </p>
         <div className="flex items-center gap-3" style={{ color: accent }}>
@@ -385,7 +337,6 @@ function BranchCard({
 function BranchSelectorContent() {
   const c = useC();
   const navigate = useNavigate();
-  const { isDark, toggle } = useTheme();
   const [showIntro, setShowIntro] = useState<boolean>(() => {
     try {
       return !sessionStorage.getItem(IK);
@@ -406,7 +357,7 @@ function BranchSelectorContent() {
   }, []);
 
   return (
-    <div style={{ minHeight: "100vh", width: "100%", position: "relative" }}>
+    <div style={{ minHeight: "100vh", width: "100%", position: "relative", background: c.bg }}>
       {/* Full-screen background image */}
       <div
         aria-hidden="true"
@@ -420,14 +371,15 @@ function BranchSelectorContent() {
           backgroundRepeat: "no-repeat",
         }}
       />
-      {/* Dark overlay so content stays readable */}
+      {/* Light dark overlay so gym image stays ~75% visible while text & white cards pop */}
       <div
         aria-hidden="true"
         style={{
           position: "fixed",
           inset: 0,
           zIndex: 1,
-          background: c.isDark ? "rgba(8,8,8,0.82)" : "rgba(244,244,244,0.88)",
+          background:
+            "linear-gradient(180deg, rgba(8,8,8,0.32) 0%, rgba(8,8,8,0.25) 45%, rgba(8,8,8,0.45) 100%)",
         }}
       />
       {showIntro && <CinematicIntro onDone={done} />}
@@ -436,9 +388,9 @@ function BranchSelectorContent() {
           <header
             className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 sm:px-10 h-20"
             style={{
-              background: c.isDark ? "rgba(8,8,8,0.85)" : "rgba(244,244,244,0.92)",
-              borderBottom: `1px solid ${c.isDark ? "#ff480022" : "rgba(217,60,8,0.2)"}`,
-              backdropFilter: "blur(20px)",
+              background: "rgba(8,8,8,0.78)",
+              borderBottom: "1px solid rgba(255,72,0,0.22)",
+              backdropFilter: "blur(18px)",
             }}
           >
             <div className="flex items-center gap-3">
@@ -482,7 +434,7 @@ function BranchSelectorContent() {
               <div>
                 <div
                   className="font-black text-[16px] leading-none uppercase tracking-wider"
-                  style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.text }}
+                  style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.heroText }}
                 >
                   AB Fitness Hub
                 </div>
@@ -494,23 +446,6 @@ function BranchSelectorContent() {
                 </div>
               </div>
             </div>
-            <button
-              onClick={toggle}
-              className="relative w-12 h-6 rounded-full"
-              style={{ background: c.card, border: `1px solid ${c.border}` }}
-              aria-label="Toggle theme"
-            >
-              <div
-                className="absolute top-0.5 w-5 h-5 rounded-full flex items-center justify-center transition-all duration-300"
-                style={{
-                  background: c.orange,
-                  left: isDark ? "4px" : "24px",
-                  boxShadow: `0 0 8px ${c.orange}`,
-                }}
-              >
-                {isDark ? <Moon size={10} color="white" /> : <Sun size={10} color="white" />}
-              </div>
-            </button>
           </header>
 
           <main className="pt-32 pb-20 px-6 sm:px-10 relative z-10">
@@ -521,7 +456,7 @@ function BranchSelectorContent() {
                     className="h-px w-10 rounded-full"
                     style={{
                       background: c.orange,
-                      boxShadow: c.isDark ? `0 0 8px ${c.orange}` : "none",
+                      boxShadow: `0 0 8px ${c.orange}`,
                     }}
                   />
                   <span
@@ -534,7 +469,7 @@ function BranchSelectorContent() {
                     className="h-px w-10 rounded-full"
                     style={{
                       background: c.orange,
-                      boxShadow: c.isDark ? `0 0 8px ${c.orange}` : "none",
+                      boxShadow: `0 0 8px ${c.orange}`,
                     }}
                   />
                 </div>
@@ -543,17 +478,18 @@ function BranchSelectorContent() {
                   style={{
                     fontSize: "clamp(2.5rem, 5vw, 4rem)",
                     fontFamily: "Barlow Condensed, sans-serif",
-                    color: c.text,
+                    color: c.heroText,
+                    textShadow: "0 4px 24px rgba(0,0,0,0.5)",
                   }}
                 >
                   Choose Your <span style={{ color: c.orange }}>Branch</span>
                 </h1>
-                <p className="text-[15px] max-w-lg mx-auto mb-5" style={{ color: c.muted }}>
+                <p className="text-[15px] max-w-lg mx-auto mb-5" style={{ color: c.heroMuted }}>
                   Select the AB Fitness Hub location closest to you to explore our facilities,
                   trainers, and programs.
                 </p>
                 <div className="flex justify-center">
-                  <GoogleReviewsBadge branch="kavoor" variant="badge" isDark={isDark} />
+                  <GoogleReviewsBadge branch="kavoor" variant="badge" isDark={true} />
                 </div>
               </div>
 
@@ -563,7 +499,7 @@ function BranchSelectorContent() {
                   location="Mangalore"
                   desc="Our flagship branch in Kavoor featuring state-of-the-art equipment, expert trainers, and a motivating atmosphere for your fitness journey."
                   href="/kavoor"
-                  accent={c.orange}
+                  accent={c.orangeDark}
                   badge="Flagship"
                 />
                 <BranchCard
@@ -576,35 +512,35 @@ function BranchSelectorContent() {
                 />
               </div>
 
-              {/* Lifestyle & Hub Features (Protein Hub + Music Hub) */}
+              {/* Lifestyle & Hub Features (White Cards over Dark Background) */}
               <div className="grid sm:grid-cols-2 gap-4 mt-8">
                 {/* Protein Hub Cafe */}
                 <div
                   className="p-5 rounded-[24px] border flex flex-col justify-between gap-4 transition-all hover:scale-[1.01]"
                   style={{
-                    background: isDark ? "rgba(18, 18, 18, 0.85)" : "rgba(255, 255, 255, 0.88)",
-                    borderColor: isDark ? "rgba(0, 212, 255, 0.25)" : "rgba(0, 122, 170, 0.2)",
-                    backdropFilter: "blur(12px)",
+                    background: "#ffffff",
+                    borderColor: "rgba(255,255,255,0.9)",
+                    boxShadow: "0 16px 40px rgba(0,0,0,0.38)",
                   }}
                 >
                   <div className="flex items-start gap-3.5">
                     <div
                       className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-xl"
-                      style={{ background: "rgba(0, 212, 255, 0.12)" }}
+                      style={{ background: "rgba(0, 122, 170, 0.1)" }}
                     >
                       🥤
                     </div>
                     <div>
-                      <div className="text-[10px] font-black uppercase tracking-widest text-cyan-400">
+                      <div className="text-[10px] font-black uppercase tracking-widest" style={{ color: c.cyan }}>
                         At Deralakatte Branch
                       </div>
                       <h3
                         className="text-lg font-black uppercase"
-                        style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.text }}
+                        style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.cardText }}
                       >
                         AB Protein Hub &amp; Cafe
                       </h3>
-                      <p className="text-xs opacity-70 mt-0.5">
+                      <p className="text-xs mt-0.5" style={{ color: c.cardMuted }}>
                         Whey shakes, fresh cold-pressed juices &amp; post-workout recovery
                         nutrition.
                       </p>
@@ -613,13 +549,15 @@ function BranchSelectorContent() {
 
                   <div
                     className="flex items-center justify-between pt-2 border-t"
-                    style={{ borderColor: c.border }}
+                    style={{ borderColor: c.cardBorder }}
                   >
-                    <span className="text-[11px] font-bold text-cyan-500">100% Pure Whey</span>
+                    <span className="text-[11px] font-bold" style={{ color: c.cyan }}>
+                      100% Pure Whey
+                    </span>
                     <button
                       onClick={() => navigate("/protein-hub")}
-                      className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-black transition-transform hover:scale-105 cursor-pointer"
-                      style={{ background: "#00d4ff" }}
+                      className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-white transition-transform hover:scale-105 cursor-pointer"
+                      style={{ background: c.cyan }}
                     >
                       View Menu
                     </button>
@@ -630,29 +568,29 @@ function BranchSelectorContent() {
                 <div
                   className="p-5 rounded-[24px] border flex flex-col justify-between gap-4 transition-all hover:scale-[1.01]"
                   style={{
-                    background: isDark ? "rgba(18, 18, 18, 0.85)" : "rgba(255, 255, 255, 0.88)",
-                    borderColor: isDark ? "rgba(255, 72, 0, 0.25)" : "rgba(217, 60, 8, 0.2)",
-                    backdropFilter: "blur(12px)",
+                    background: "#ffffff",
+                    borderColor: "rgba(255,255,255,0.9)",
+                    boxShadow: "0 16px 40px rgba(0,0,0,0.38)",
                   }}
                 >
                   <div className="flex items-start gap-3.5">
                     <div
                       className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-xl"
-                      style={{ background: "rgba(255, 72, 0, 0.12)" }}
+                      style={{ background: "rgba(255, 72, 0, 0.1)" }}
                     >
                       🎧
                     </div>
                     <div>
-                      <div className="text-[10px] font-black uppercase tracking-widest text-orange-500">
+                      <div className="text-[10px] font-black uppercase tracking-widest" style={{ color: c.orangeDark }}>
                         Official Sound System
                       </div>
                       <h3
                         className="text-lg font-black uppercase"
-                        style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.text }}
+                        style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.cardText }}
                       >
                         AB Music Hub &amp; Playlists
                       </h3>
-                      <p className="text-xs opacity-70 mt-0.5">
+                      <p className="text-xs mt-0.5" style={{ color: c.cardMuted }}>
                         Curated Spotify &amp; YouTube workout mixes tuned for heavy PRs and cardio.
                       </p>
                     </div>
@@ -660,13 +598,15 @@ function BranchSelectorContent() {
 
                   <div
                     className="flex items-center justify-between pt-2 border-t"
-                    style={{ borderColor: c.border }}
+                    style={{ borderColor: c.cardBorder }}
                   >
-                    <span className="text-[11px] font-bold text-orange-500">120 - 165 BPM</span>
+                    <span className="text-[11px] font-bold" style={{ color: c.orangeDark }}>
+                      120 - 165 BPM
+                    </span>
                     <button
                       onClick={() => navigate("/music-hub")}
                       className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-white transition-transform hover:scale-105 cursor-pointer"
-                      style={{ background: "#ff4800" }}
+                      style={{ background: c.orange }}
                     >
                       Listen Now
                     </button>
@@ -675,23 +615,24 @@ function BranchSelectorContent() {
               </div>
 
               {/* Free Trial Pass Quick Banner */}
-              <div className="mt-4 text-center">
+              <div className="mt-6 text-center">
                 <button
                   onClick={() => setTrialModalOpen(true)}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white transition-transform hover:scale-105 cursor-pointer border"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-transform hover:scale-105 cursor-pointer border"
                   style={{
-                    background: c.surface,
-                    borderColor: `${c.orange}55`,
-                    color: c.text,
+                    background: "rgba(255,255,255,0.1)",
+                    borderColor: "rgba(255,255,255,0.28)",
+                    color: "#ffffff",
+                    backdropFilter: "blur(10px)",
                   }}
                 >
-                  <Dumbbell size={13} className="text-orange-500" />
+                  <Dumbbell size={13} className="text-orange-400" />
                   <span>Not a member yet? Claim Free 1-Day Trial Pass</span>
                 </button>
               </div>
 
               <div className="text-center mt-12">
-                <p className="text-[12px]" style={{ color: c.muted }}>
+                <p className="text-[12px]" style={{ color: "rgba(255,255,255,0.65)" }}>
                   More locations coming soon across Mangalore. Stay tuned!
                 </p>
               </div>
@@ -702,23 +643,23 @@ function BranchSelectorContent() {
             isOpen={trialModalOpen}
             onClose={() => setTrialModalOpen(false)}
             defaultBranch="kavoor"
-            theme={isDark ? "dark" : "light"}
+            theme="dark"
           />
 
           <footer
             className="py-8 px-6 text-center relative z-10"
-            style={{ borderTop: `1px solid ${c.border}` }}
+            style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}
           >
             <div className="flex items-center justify-center gap-2 mb-3">
               <Logo size={24} />
               <span
                 className="font-bold text-[13px] uppercase tracking-wider"
-                style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.text }}
+                style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.heroText }}
               >
                 AB Fitness Hub
               </span>
             </div>
-            <p className="text-[11px]" style={{ color: c.muted }}>
+            <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.6)" }}>
               © 2026 AB Fitness Hub, Mangalore. All rights reserved.
             </p>
           </footer>
@@ -729,9 +670,5 @@ function BranchSelectorContent() {
 }
 
 export default function BranchSelector() {
-  return (
-    <TP>
-      <BranchSelectorContent />
-    </TP>
-  );
+  return <BranchSelectorContent />;
 }

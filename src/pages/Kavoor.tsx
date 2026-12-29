@@ -1,6 +1,17 @@
 import { useState, useEffect, useRef, createContext, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sun, Moon, MapPin, ZoomIn, X, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Sun,
+  Moon,
+  MapPin,
+  ZoomIn,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Coffee,
+  Headphones,
+} from "lucide-react";
 import logoImg from "@/imports/image-10.png";
 import galleryImg1 from "@/imports/image.png";
 import galleryImg2 from "@/imports/image-17.png";
@@ -764,67 +775,21 @@ function CinematicIntro({ onDone }: { onDone: () => void }) {
 // ─── THEME TOGGLE ─────────────────────────────────────────────────────────────
 function ThemeToggle() {
   const { isDark, toggle } = useTheme();
+  const c = useC();
   return (
     <button
+      type="button"
       onClick={toggle}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? "Light mode" : "Dark mode"}
+      className="w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer"
       style={{
-        position: "relative",
-        display: "inline-flex",
-        alignItems: "center",
-        width: 62,
-        height: 30,
-        borderRadius: 15,
-        background: isDark ? "#1c1c1c" : "#e0e0e0",
-        border: `1.5px solid ${isDark ? "rgba(255,72,0,0.3)" : "rgba(0,0,0,0.15)"}`,
-        cursor: "pointer",
-        flexShrink: 0,
-        transition: "background 0.3s ease, border-color 0.3s ease",
+        background: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
+        border: `1px solid ${c.border}`,
+        color: c.text,
       }}
     >
-      {/* track icons */}
-      <span
-        style={{
-          position: "absolute",
-          left: 6,
-          display: "flex",
-          alignItems: "center",
-          opacity: isDark ? 1 : 0,
-          transition: "opacity 0.2s ease",
-        }}
-      >
-        <Moon size={11} color="#00d4ff" />
-      </span>
-      <span
-        style={{
-          position: "absolute",
-          right: 6,
-          display: "flex",
-          alignItems: "center",
-          opacity: isDark ? 0 : 1,
-          transition: "opacity 0.2s ease",
-        }}
-      >
-        <Sun size={11} color="#d93c08" />
-      </span>
-      {/* sliding knob */}
-      <span
-        style={{
-          position: "absolute",
-          width: 22,
-          height: 22,
-          borderRadius: "50%",
-          background: isDark ? "#ff4800" : "#d93c08",
-          left: isDark ? 34 : 4,
-          transition: "left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          boxShadow: isDark ? "0 0 8px rgba(255,72,0,0.5)" : "0 1px 4px rgba(0,0,0,0.25)",
-        }}
-      >
-        {isDark ? <Moon size={11} color="#fff" /> : <Sun size={11} color="#fff" />}
-      </span>
+      {isDark ? <Sun size={16} /> : <Moon size={16} />}
     </button>
   );
 }
@@ -854,19 +819,60 @@ function Nav({ onOpenTrial }: { onOpenTrial?: () => void }) {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const h = () => setScrolled(window.scrollY > 30);
     window.addEventListener("scroll", h);
     return () => window.removeEventListener("scroll", h);
   }, []);
 
+  useEffect(() => {
+    if (!exploreOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setExploreOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExploreOpen(false);
+    };
+    document.addEventListener("mousedown", onOutside);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [exploreOpen]);
+
   const links = [
-    { label: "Home", href: "#hero" },
     { label: "About", href: "#about" },
     { label: "Services", href: "#programs" },
     { label: "Pricing", href: "#memberships" },
     { label: "Calculator", href: "#calculator" },
     { label: "Gallery", href: "#gallery" },
+  ];
+
+  const exploreItems = [
+    {
+      label: "Protein Hub",
+      desc: "Shakes, smoothies & bowls",
+      path: "/protein-hub",
+      icon: <Coffee size={15} />,
+    },
+    {
+      label: "Music Hub",
+      desc: "Workout playlists & beats",
+      path: "/music-hub",
+      icon: <Headphones size={15} />,
+    },
+    {
+      label: "Deralakatte Branch",
+      desc: "Switch gym location",
+      path: "/deralakatte",
+      icon: <MapPin size={15} />,
+    },
   ];
 
   return (
@@ -878,35 +884,42 @@ function Nav({ onOpenTrial }: { onOpenTrial?: () => void }) {
         borderBottom: scrolled ? `1px solid ${c.navBorder}` : "none",
       }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-[66px]">
-        <a href="#hero" className="flex items-center gap-2.5">
-          <Logo size={40} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-6 h-[68px]">
+        {/* Brand + subtle inline live status */}
+        <a href="#hero" className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+          <Logo size={38} />
           <div>
             <div
-              className="font-bold text-[13px] tracking-widest leading-none"
+              className="font-bold text-[14px] tracking-[0.12em] leading-none"
               style={{
                 fontFamily: "Barlow Condensed, sans-serif",
-                letterSpacing: "0.12em",
                 color: c.text,
               }}
             >
               AB FITNESS HUB
             </div>
-            <div
-              className="text-[9px] font-semibold tracking-[0.3em] uppercase"
-              style={{ color: c.orange }}
-            >
-              Kavoor · Mangalore
+            <div className="flex items-center gap-2 mt-1">
+              <span
+                className="text-[9px] font-semibold tracking-[0.22em] uppercase"
+                style={{ color: c.muted }}
+              >
+                Kavoor
+              </span>
+              <span className="text-[9px] opacity-30" style={{ color: c.muted }}>
+                ·
+              </span>
+              <GymStatusBadge branch="kavoor" variant="compact" />
             </div>
           </div>
         </a>
 
-        <div className="hidden md:flex items-center gap-6">
+        {/* Clean single-line center links */}
+        <div className="hidden lg:flex items-center gap-7">
           {links.map((l) => (
             <a
               key={l.label}
               href={l.href}
-              className="text-[13px] font-medium transition-colors duration-200 relative group"
+              className="text-[13px] font-medium whitespace-nowrap transition-colors duration-200 relative group"
               style={{ color: c.muted }}
               onMouseEnter={(e) => (e.currentTarget.style.color = c.text)}
               onMouseLeave={(e) => (e.currentTarget.style.color = c.muted)}
@@ -920,52 +933,101 @@ function Nav({ onOpenTrial }: { onOpenTrial?: () => void }) {
           ))}
         </div>
 
-        <div className="hidden md:flex items-center gap-2.5">
-          <GymStatusBadge branch="kavoor" variant="pill" />
-          <button
-            onClick={() => navigate("/music-hub")}
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full transition-all duration-200 hover:scale-105 cursor-pointer"
-            style={{
-              background: `${c.orange}14`,
-              color: c.orange,
-              border: `1px solid ${c.orange}33`,
-            }}
-            title="AB Music Hub Playlists"
-          >
-            Music Hub 🎧
-          </button>
-          <button
-            onClick={() => navigate("/deralakatte")}
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full transition-all duration-200 hover:scale-105"
-            style={{
-              background: `${c.orange}14`,
-              color: c.orange,
-              border: `1px solid ${c.orange}33`,
-              cursor: "pointer",
-            }}
-            title="Switch to Deralakatte Branch"
-          >
-            <MapPin size={11} />
-            Deralakatte Branch
-          </button>
+        {/* Clean right actions: 1 neutral dropdown + 1 icon toggle + 1 solid CTA */}
+        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+          <div className="relative" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => setExploreOpen((v) => !v)}
+              aria-expanded={exploreOpen}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors duration-200 cursor-pointer"
+              style={{
+                background: c.isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
+                border: `1px solid ${exploreOpen ? c.orange : c.border}`,
+                color: c.text,
+              }}
+            >
+              Explore
+              <ChevronDown
+                size={14}
+                className={`transition-transform duration-200 ${exploreOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            {exploreOpen && (
+              <div
+                className="absolute right-0 mt-2.5 w-64 rounded-[18px] p-2 shadow-2xl"
+                style={{
+                  background: c.card,
+                  border: `1px solid ${c.border}`,
+                  boxShadow: c.isDark
+                    ? "0 20px 50px rgba(0,0,0,0.7)"
+                    : "0 16px 40px rgba(0,0,0,0.14)",
+                }}
+              >
+                {exploreItems.map((item) => (
+                  <button
+                    key={item.path}
+                    type="button"
+                    onClick={() => {
+                      setExploreOpen(false);
+                      navigate(item.path);
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-[12px] text-left transition-colors duration-150 cursor-pointer"
+                    style={{ background: "transparent", color: c.text }}
+                    onMouseEnter={(e) =>
+                      (e.currentTarget.style.background = c.isDark
+                        ? "rgba(255,255,255,0.06)"
+                        : "rgba(0,0,0,0.045)")
+                    }
+                    onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                  >
+                    <span
+                      className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
+                      style={{
+                        background: c.isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)",
+                        color: c.orange,
+                      }}
+                    >
+                      {item.icon}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold leading-tight">{item.label}</div>
+                      <div className="text-[11px] mt-0.5 truncate" style={{ color: c.muted }}>
+                        {item.desc}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+
+                <div
+                  className="mt-2 pt-2.5 px-3 pb-1.5 flex items-center justify-center"
+                  style={{ borderTop: `1px solid ${c.border}` }}
+                >
+                  <GymStatusBadge branch="kavoor" variant="pill" className="w-full justify-center" />
+                </div>
+              </div>
+            )}
+          </div>
+
           <ThemeToggle />
+
           <button
+            type="button"
             onClick={() => onOpenTrial?.()}
-            className="inline-flex items-center gap-1.5 font-bold text-[12px] uppercase tracking-wider px-4 py-2 rounded-full transition-all duration-200 hover:scale-105 cursor-pointer text-white"
-            style={{
-              background: c.orange,
-              boxShadow: c.isDark ? `0 0 20px ${c.orange}55` : `0 2px 12px ${c.orange}55`,
-            }}
+            className="inline-flex items-center justify-center h-9 px-5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-opacity duration-200 hover:opacity-90 cursor-pointer text-white"
+            style={{ background: c.orange }}
           >
             Free Pass
           </button>
         </div>
 
-        <div className="md:hidden flex items-center gap-2">
-          <GymStatusBadge branch="kavoor" variant="compact" />
+        {/* Tablet & Mobile Controls */}
+        <div className="lg:hidden flex items-center gap-2.5 shrink-0">
           <ThemeToggle />
           <button
-            className="p-2"
+            type="button"
+            className="p-2 cursor-pointer"
             style={{ color: c.text }}
             onClick={() => setOpen(!open)}
             aria-label="Menu"
@@ -990,29 +1052,29 @@ function Nav({ onOpenTrial }: { onOpenTrial?: () => void }) {
         </div>
       </div>
 
+      {/* Mobile & Tablet Drawer */}
       <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ${
-          open ? "max-h-[30rem]" : "max-h-0"
+        className={`lg:hidden overflow-hidden transition-all duration-300 ${
+          open ? "max-h-[520px]" : "max-h-0"
         }`}
         style={{
           background: c.mobileMenuBg,
-          borderTop: `1px solid ${c.navBorder}`,
+          borderTop: open ? `1px solid ${c.navBorder}` : "none",
         }}
       >
-        <div className="px-6 py-4 flex flex-col gap-3">
-          <div
-            className="flex items-center justify-between pb-2 border-b"
-            style={{ borderColor: c.border }}
-          >
+        <div className="px-6 py-5 flex flex-col gap-3">
+          <div className="flex items-center justify-between pb-3" style={{ borderBottom: `1px solid ${c.border}` }}>
             <GymStatusBadge branch="kavoor" />
             <button
+              type="button"
               onClick={() => {
                 setOpen(false);
                 navigate("/deralakatte");
               }}
-              className="text-xs font-bold text-orange-500 flex items-center gap-1"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+              style={{ color: c.text, background: "none", border: "none" }}
             >
-              <MapPin size={12} /> Deralakatte
+              <MapPin size={13} color={c.orange} /> Deralakatte Branch
             </button>
           </div>
 
@@ -1021,39 +1083,42 @@ function Nav({ onOpenTrial }: { onOpenTrial?: () => void }) {
               key={l.label}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="font-medium text-sm transition-colors py-1"
+              className="font-medium text-sm py-1 transition-colors"
               style={{ color: c.muted }}
             >
               {l.label}
             </a>
           ))}
 
-          <button
-            onClick={() => {
-              setOpen(false);
-              navigate("/protein-hub");
-            }}
-            className="text-left font-bold text-sm text-cyan-400 py-1"
-          >
-            Protein Hub Cafe 🥤
-          </button>
+          <div className="pt-2 flex flex-col gap-2" style={{ borderTop: `1px solid ${c.border}` }}>
+            {exploreItems.slice(0, 2).map((item) => (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  navigate(item.path);
+                }}
+                className="flex items-center gap-2.5 text-left font-medium text-sm py-2 px-3 rounded-xl cursor-pointer"
+                style={{
+                  background: c.isDark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)",
+                  color: c.text,
+                  border: `1px solid ${c.border}`,
+                }}
+              >
+                <span style={{ color: c.orange }}>{item.icon}</span>
+                {item.label}
+              </button>
+            ))}
+          </div>
 
           <button
-            onClick={() => {
-              setOpen(false);
-              navigate("/music-hub");
-            }}
-            className="text-left font-bold text-sm text-orange-400 py-1"
-          >
-            AB Music Hub 🎧
-          </button>
-
-          <button
+            type="button"
             onClick={() => {
               setOpen(false);
               onOpenTrial?.();
             }}
-            className="text-white text-center font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-full mt-1 cursor-pointer"
+            className="text-white text-center font-semibold text-sm px-5 py-3 rounded-full mt-2 cursor-pointer"
             style={{ background: c.orange }}
           >
             Claim Free 1-Day Pass
