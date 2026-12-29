@@ -1,9 +1,10 @@
 // AB Protein Hub — Deralakatte menu page
-import { useState, useEffect, createContext, useContext } from "react";
+import { useState, useEffect, useRef, createContext, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sun, Moon } from "lucide-react";
+import { Sun, Moon, X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 import logoImg from "@/imports/image-10.png";
 import menuPhotoImg from "@/imports/AB fitness menu.png";
+import heroBgVideo from "@/imports/ab_fit_5.mp4";
 
 // ─── INLINE SVG ICONS (no emoji) ─────────────────────────────────────────────
 function SvgIcon({ name, size = 20, color }: { name: string; size?: number; color: string }) {
@@ -463,37 +464,61 @@ function Hero() {
   const c = useC();
   return (
     <section
-      className="relative pt-[66px] pb-0 overflow-hidden"
-      style={{ background: c.isDark ? "#0a0500" : "#fff8f5" }}
+      className="relative pt-[66px] pb-0 overflow-hidden bg-black"
     >
-      {/* Radial glow */}
+      {/* Full-bleed muted looping background reel */}
+      <video
+        src={heroBgVideo}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
+      />
+
+      {/* Warm cinematic scrim for crisp text readability */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 z-[1] pointer-events-none"
         style={{
-          background: `radial-gradient(ellipse 70% 60% at 50% 40%, ${c.orange}14 0%, transparent 70%)`,
+          background: c.isDark
+            ? "linear-gradient(180deg, rgba(10,5,0,0.62) 0%, rgba(10,5,0,0.52) 48%, rgba(8,4,0,0.82) 100%)"
+            : "linear-gradient(180deg, rgba(18,10,0,0.5) 0%, rgba(14,8,0,0.44) 48%, rgba(12,6,0,0.74) 100%)",
         }}
       />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 text-center relative z-10">
+      {/* Subtle brand radial glow */}
+      <div
+        className="absolute inset-0 z-[2] pointer-events-none"
+        style={{
+          background: `radial-gradient(ellipse 70% 60% at 50% 42%, ${c.orange}24 0%, transparent 72%)`,
+        }}
+      />
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-20 text-center relative z-10">
         {/* Icon badge */}
         <div
-          className="inline-flex items-center justify-center w-20 h-20 rounded-[24px] mb-6 mx-auto"
+          className="inline-flex items-center justify-center w-20 h-20 rounded-[24px] mb-6 mx-auto backdrop-blur-md"
           style={{
-            background: `${c.orange}18`,
-            border: `2px solid ${c.orange}44`,
-            boxShadow: c.isDark ? `0 0 32px ${c.orange}33` : "none",
+            background: "rgba(0,0,0,0.42)",
+            border: `2px solid ${c.orange}99`,
+            boxShadow: `0 0 32px ${c.orange}44`,
           }}
         >
-          <SvgIcon name="cup" size={44} color={c.orange} />
+          <SvgIcon name="cup" size={44} color="#ff6a2b" />
         </div>
 
         <div
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-5"
-          style={{ background: `${c.orange}18`, border: `1px solid ${c.orange}44` }}
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-5 backdrop-blur-md"
+          style={{
+            background: "rgba(0,0,0,0.45)",
+            border: "1px solid rgba(255,106,43,0.55)",
+          }}
         >
           <span
             className="text-[11px] font-bold uppercase tracking-widest"
-            style={{ color: c.orange }}
+            style={{ color: "#ff8c42" }}
           >
             AB Fitness Hub
           </span>
@@ -504,19 +529,29 @@ function Hero() {
           style={{
             fontFamily: "Barlow Condensed, sans-serif",
             fontSize: "clamp(2.6rem,7vw,4.5rem)",
-            color: c.text,
+            color: "#ffffff",
+            textShadow: "0 4px 24px rgba(0,0,0,0.65)",
           }}
         >
           AB{" "}
           <span
-            style={{ color: c.orange, textShadow: c.isDark ? `0 0 40px ${c.orange}88` : "none" }}
+            style={{
+              color: "#ff5a1f",
+              textShadow: "0 0 36px rgba(255,72,0,0.65), 0 4px 20px rgba(0,0,0,0.6)",
+            }}
           >
             PROTEIN
           </span>{" "}
           HUB
         </h1>
 
-        <p className="text-[14px] leading-relaxed mb-3 max-w-lg mx-auto" style={{ color: c.muted }}>
+        <p
+          className="text-[14px] leading-relaxed mb-5 max-w-lg mx-auto font-medium"
+          style={{
+            color: "rgba(255,255,255,0.9)",
+            textShadow: "0 2px 12px rgba(0,0,0,0.7)",
+          }}
+        >
           Hotel Plaza Avenue, beside NITTE University, near Yenepoya Hospital,
           <br />
           Deralakatte, Ullal, Karnataka 575018
@@ -529,16 +564,20 @@ function Hero() {
             style={{
               background: c.orange,
               color: "#fff",
-              boxShadow: c.isDark ? `0 0 20px ${c.orange}55` : `0 2px 12px ${c.orange}44`,
+              boxShadow: `0 0 24px ${c.orange}66`,
             }}
           >
             <SvgIcon name="phone" size={15} color="#fff" /> 8075506251
           </a>
           <div
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[12px] font-bold"
-            style={{ background: c.card, border: `1px solid ${c.border}`, color: c.muted }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[12px] font-bold backdrop-blur-md"
+            style={{
+              background: "rgba(0,0,0,0.48)",
+              border: "1px solid rgba(255,255,255,0.22)",
+              color: "rgba(255,255,255,0.92)",
+            }}
           >
-            <SvgIcon name="delivery" size={15} color={c.muted} /> Available on Swiggy &amp; Zomato
+            <SvgIcon name="delivery" size={15} color="#ffffff" /> Available on Swiggy &amp; Zomato
           </div>
         </div>
 
@@ -548,7 +587,7 @@ function Hero() {
           style={{
             background: c.orange,
             color: "#fff",
-            boxShadow: c.isDark ? `0 0 24px ${c.orange}66` : "none",
+            boxShadow: `0 8px 28px rgba(0,0,0,0.45), 0 0 24px ${c.orange}55`,
           }}
         >
           Protein Shakes &nbsp;·&nbsp; Smoothies &nbsp;·&nbsp; Oats &amp; Bowls &nbsp;·&nbsp; Salads
@@ -560,287 +599,289 @@ function Hero() {
   );
 }
 
-// ─── MENU CARD COMPONENT ──────────────────────────────────────────────────────
-function MenuCard({
-  icon,
-  title,
-  subtitle,
-  items,
-  accent,
-}: {
+// ─── MAIN MENU SECTION (CIRCULAR ORBIT AROUND CENTER MENU PHOTO) ─────────────
+interface OrbitCategory {
+  id: string;
   icon: string;
   title: string;
-  subtitle?: string;
-  items: { name: string; price: string; note?: string }[];
+  shortTitle: string;
+  subtitle: string;
   accent: string;
-}) {
-  const c = useC();
-  return (
-    <div
-      className="rounded-[22px] overflow-hidden h-full flex flex-col transition-all duration-300 hover:-translate-y-1"
-      style={{
-        background: c.card,
-        border: `1px solid ${c.border}`,
-        boxShadow: c.isDark ? "none" : "0 2px 16px rgba(0,0,0,0.07)",
-      }}
-    >
-      {/* Header bar */}
-      <div
-        className="px-5 py-4 flex items-center gap-3"
-        style={{ background: `${accent}18`, borderBottom: `1px solid ${accent}33` }}
-      >
-        <div
-          className="w-10 h-10 rounded-[12px] flex items-center justify-center transition-transform duration-300 hover:scale-110"
-          style={{ background: `${accent}22` }}
-        >
-          <SvgIcon name={icon} size={22} color={accent} />
-        </div>
-        <div>
-          <div
-            className="font-black text-[15px] uppercase tracking-wide"
-            style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.text }}
-          >
-            {title}
-          </div>
-          {subtitle && (
-            <div className="text-[11px] mt-0.5 italic" style={{ color: c.muted }}>
-              {subtitle}
-            </div>
-          )}
-        </div>
-        <div
-          className="ml-auto w-2 h-2 rounded-full"
-          style={{ background: accent, boxShadow: c.isDark ? `0 0 8px ${accent}` : "none" }}
-        />
-      </div>
-
-      {/* Items */}
-      <div className="p-5 flex flex-col gap-2 flex-1">
-        {items.map((item) => (
-          <div key={item.name} className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <SvgIcon name="check" size={12} color={accent} />
-              <span className="text-[13px]" style={{ color: c.muted }}>
-                {item.name}
-              </span>
-              {item.note && (
-                <span
-                  className="text-[10px] px-1.5 py-0.5 rounded-full"
-                  style={{ background: `${accent}22`, color: accent }}
-                >
-                  {item.note}
-                </span>
-              )}
-            </div>
-            <span className="font-bold text-[13px] shrink-0" style={{ color: accent }}>
-              ₹{item.price}/-
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  priceFrom: string;
+  badge?: string;
+  items: { name: string; price: string }[];
 }
 
-// ─── HYDRATION TABLE ──────────────────────────────────────────────────────────
-function HydrationTable() {
-  const c = useC();
-  const accent = "#00d4ff";
-
-  const juices = [
-    { name: "ABC", price: "80" },
-    { name: "Mix Fruit", price: "80" },
-    { name: "Pineapple", price: "60" },
-    { name: "Pine Malon", price: "60" },
-    { name: "Maskmelon", price: "60" },
-    { name: "Watermelon", price: "50" },
-  ];
-  const milkshakes = [
-    { name: "Mix Fruit", price: "100" },
-    { name: "Dry Fruit", price: "100" },
-    { name: "Apple / Mango", price: "80" },
-    { name: "Strawberry / Blueberry", price: "80" },
-    { name: "Dates / Banana", price: "80" },
-    { name: "Pineapple / Grape", price: "70" },
-  ];
-
-  return (
-    <div
-      className="rounded-[22px] overflow-hidden transition-all duration-300 hover:-translate-y-1"
-      style={{
-        background: c.card,
-        border: `1px solid ${c.border}`,
-        boxShadow: c.isDark ? "none" : "0 2px 16px rgba(0,0,0,0.07)",
-      }}
-    >
-      <div
-        className="px-5 py-4 flex items-center gap-3"
-        style={{ background: `${accent}18`, borderBottom: `1px solid ${accent}33` }}
-      >
-        <div
-          className="w-10 h-10 rounded-[12px] flex items-center justify-center"
-          style={{ background: `${accent}22` }}
-        >
-          <SvgIcon name="zap" size={22} color={accent} />
-        </div>
-        <div>
-          <div
-            className="font-black text-[15px] uppercase tracking-wide"
-            style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.text }}
-          >
-            Hydration &amp; Refreshers
-          </div>
-        </div>
-        <div
-          className="ml-auto w-2 h-2 rounded-full"
-          style={{ background: accent, boxShadow: c.isDark ? `0 0 8px ${accent}` : "none" }}
-        />
-      </div>
-
-      <div className="p-5 grid grid-cols-2 gap-4">
-        {/* Fresh Juices */}
-        <div>
-          <div
-            className="text-[11px] font-bold uppercase tracking-widest mb-3 pb-1.5"
-            style={{ color: accent, borderBottom: `1px solid ${accent}33` }}
-          >
-            Fresh Juices
-          </div>
-          {juices.map((j) => (
-            <div
-              key={j.name}
-              className="flex justify-between items-center py-1.5 text-[12px]"
-              style={{ borderBottom: `1px solid ${c.borderFaint}` }}
-            >
-              <span style={{ color: c.muted }}>{j.name}</span>
-              <span className="font-bold" style={{ color: accent }}>
-                ₹{j.price}/-
-              </span>
-            </div>
-          ))}
-        </div>
-        {/* Milkshakes */}
-        <div>
-          <div
-            className="text-[11px] font-bold uppercase tracking-widest mb-3 pb-1.5"
-            style={{ color: accent, borderBottom: `1px solid ${accent}33` }}
-          >
-            Milkshakes
-          </div>
-          {milkshakes.map((m) => (
-            <div
-              key={m.name}
-              className="flex justify-between items-center py-1.5 text-[12px]"
-              style={{ borderBottom: `1px solid ${c.borderFaint}` }}
-            >
-              <span style={{ color: c.muted }}>{m.name}</span>
-              <span className="font-bold" style={{ color: accent }}>
-                ₹{m.price}/-
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── POWER COMBOS ─────────────────────────────────────────────────────────────
-function PowerCombos() {
-  const c = useC();
-  const accent = "#ff4800";
-
-  const combos = [
-    { name: "Salad + Protein Shake", price: "215" },
-    { name: "Salad + Smoothie", price: "195" },
-    { name: "Sandwich + Protein Shake", price: "195" },
-    { name: "Sandwich + Smoothie", price: "185" },
-    { name: "Salad + Fresh Juice", price: "180" },
-    { name: "Sandwich + Fresh Juice", price: "160" },
-  ];
-
-  return (
-    <div
-      className="rounded-[22px] overflow-hidden transition-all duration-300 hover:-translate-y-1"
-      style={{
-        background: c.isDark ? `linear-gradient(135deg, ${accent}22 0%, ${c.card} 60%)` : c.card,
-        border: `1px solid ${accent}44`,
-        boxShadow: c.isDark ? `0 0 32px ${accent}18` : "0 2px 16px rgba(0,0,0,0.07)",
-      }}
-    >
-      <div
-        className="px-5 py-4 flex items-center gap-3"
-        style={{ background: `${accent}22`, borderBottom: `1px solid ${accent}44` }}
-      >
-        <div
-          className="w-10 h-10 rounded-[12px] flex items-center justify-center"
-          style={{ background: `${accent}22` }}
-        >
-          <SvgIcon name="flame" size={22} color={accent} />
-        </div>
-        <div>
-          <div
-            className="font-black text-[15px] uppercase tracking-wide"
-            style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.text }}
-          >
-            Power Combos
-          </div>
-          <div className="text-[11px] mt-0.5 italic" style={{ color: c.muted }}>
-            The Ultimate Gym Fuel
-          </div>
-        </div>
-        <div className="ml-auto">
-          <span
-            className="text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest"
-            style={{ background: accent, color: "#fff" }}
-          >
-            Best Value
-          </span>
-        </div>
-      </div>
-
-      <div className="p-5 flex flex-col gap-3">
-        {combos.map((combo, i) => (
-          <div
-            key={combo.name}
-            className="flex items-center justify-between gap-4 px-4 py-3 rounded-[14px] transition-all hover:scale-[1.01]"
-            style={{
-              background: i % 2 === 0 ? `${accent}10` : c.faint,
-              border: `1px solid ${accent}22`,
-            }}
-          >
-            <div className="flex items-center gap-2.5">
-              <SvgIcon name="arrow" size={14} color={accent} />
-              <span className="text-[13px] font-medium" style={{ color: c.text }}>
-                {combo.name}
-              </span>
-            </div>
-            <span
-              className="font-black text-[15px] shrink-0"
-              style={{
-                fontFamily: "Barlow Condensed, sans-serif",
-                color: accent,
-                textShadow: c.isDark ? `0 0 12px ${accent}88` : "none",
-              }}
-            >
-              ₹{combo.price}/-
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ─── MAIN MENU SECTION ────────────────────────────────────────────────────────
 function MenuSection() {
   const c = useC();
 
+  const categories: OrbitCategory[] = [
+    {
+      id: "protein-shakes",
+      icon: "cup",
+      title: "Protein Shakes",
+      shortTitle: "Protein Shakes",
+      subtitle: "Premium recovery for peak performance.",
+      accent: c.orange,
+      priceFrom: "₹130",
+      items: [
+        { name: "Dry Fruit", price: "180" },
+        { name: "Apple Cinnamon", price: "160" },
+        { name: "Peanut Butter", price: "150" },
+        { name: "Chocolate Cream", price: "150" },
+        { name: "Coffee", price: "150" },
+        { name: "Banana Dates", price: "130" },
+        { name: "Vanilla", price: "150" },
+      ],
+    },
+    {
+      id: "smoothies",
+      icon: "leaf",
+      title: "Smoothies",
+      shortTitle: "Smoothies",
+      subtitle: "Natural energy & nutrient boost.",
+      accent: c.lime,
+      priceFrom: "₹80",
+      items: [
+        { name: "Dry Fruit", price: "130" },
+        { name: "Blueberry / Strawberry / Mango", price: "120" },
+        { name: "Chocolate Cream", price: "150" },
+        { name: "Dates / Grape", price: "150" },
+        { name: "Oats / Banana", price: "80" },
+      ],
+    },
+    {
+      id: "oats-bowls",
+      icon: "bowl",
+      title: "Oats & Bowls",
+      shortTitle: "Oats & Bowls",
+      subtitle: "Perfect pre or post-workout fuel.",
+      accent: c.cyan,
+      priceFrom: "₹100",
+      items: [
+        { name: "Nutty Fruit", price: "130" },
+        { name: "Rolled Oats with Chia", price: "100" },
+        { name: "Oats Mix Fruit / Chocolate Bowl", price: "100" },
+      ],
+    },
+    {
+      id: "salads-sandwiches",
+      icon: "salad",
+      title: "Salads & Sandwiches",
+      shortTitle: "Salads & Toast",
+      subtitle: "Fresh, healthy & protein-friendly bites.",
+      accent: c.lime,
+      priceFrom: "₹80",
+      items: [
+        { name: "Fruit Salad Bowl", price: "150" },
+        { name: "Veg Salad", price: "120" },
+        { name: "Choco-PB Banana Sandwich", price: "100" },
+        { name: "PB Banana Sandwich", price: "80" },
+      ],
+    },
+    {
+      id: "fresh-juices",
+      icon: "zap",
+      title: "Fresh Juices",
+      shortTitle: "Fresh Juices",
+      subtitle: "Hydration & refreshers made fresh.",
+      accent: c.isDark ? "#00d4ff" : "#007aaa",
+      priceFrom: "₹50",
+      items: [
+        { name: "ABC", price: "80" },
+        { name: "Mix Fruit", price: "80" },
+        { name: "Pineapple", price: "60" },
+        { name: "Pine Malon", price: "60" },
+        { name: "Maskmelon", price: "60" },
+        { name: "Watermelon", price: "50" },
+      ],
+    },
+    {
+      id: "milkshakes",
+      icon: "cup",
+      title: "Milkshakes",
+      shortTitle: "Milkshakes",
+      subtitle: "Thick, creamy & refreshing blends.",
+      accent: "#f59e0b",
+      priceFrom: "₹70",
+      items: [
+        { name: "Mix Fruit", price: "100" },
+        { name: "Dry Fruit", price: "100" },
+        { name: "Apple / Mango", price: "80" },
+        { name: "Strawberry / Blueberry", price: "80" },
+        { name: "Dates / Banana", price: "80" },
+        { name: "Pineapple / Grape", price: "70" },
+      ],
+    },
+    {
+      id: "power-combos",
+      icon: "flame",
+      title: "Power Combos",
+      shortTitle: "Power Combos",
+      subtitle: "The Ultimate Gym Fuel.",
+      accent: "#ff4800",
+      priceFrom: "₹160",
+      badge: "Best Value",
+      items: [
+        { name: "Salad + Protein Shake", price: "215" },
+        { name: "Salad + Smoothie", price: "195" },
+        { name: "Sandwich + Protein Shake", price: "195" },
+        { name: "Sandwich + Smoothie", price: "185" },
+        { name: "Salad + Fresh Juice", price: "180" },
+        { name: "Sandwich + Fresh Juice", price: "160" },
+      ],
+    },
+  ];
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const nodeRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const angleRef = useRef<number>(-Math.PI / 2);
+  const hoveredRef = useRef<boolean>(false);
+  const modalOpenRef = useRef<boolean>(false);
+  const reducedMotionRef = useRef<boolean>(false);
+  const radiusRef = useRef<{ rx: number; ry: number }>({ rx: 320, ry: 260 });
+
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [menuZoomOpen, setMenuZoomOpen] = useState<boolean>(false);
+  const [stageSize, setStageSize] = useState<{ h: number; centerW: number; rx: number; ry: number }>({
+    h: 720,
+    centerW: 310,
+    rx: 320,
+    ry: 255,
+  });
+
+  useEffect(() => {
+    modalOpenRef.current = selectedIdx !== null || menuZoomOpen;
+  }, [selectedIdx, menuZoomOpen]);
+
+  // Respect prefers-reduced-motion
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotionRef.current = mq.matches;
+    const onChange = (e: MediaQueryListEvent) => {
+      reducedMotionRef.current = e.matches;
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Responsive circular orbit sizing
+  useEffect(() => {
+    const updateSize = () => {
+      const w = stageRef.current?.clientWidth ?? window.innerWidth;
+      let centerW = 290;
+      let rx = 340;
+      let ry = 250;
+      let h = 720;
+
+      if (w < 460) {
+        centerW = Math.min(182, Math.max(152, Math.round(w * 0.44)));
+        rx = Math.max(122, Math.round(w * 0.36));
+        ry = Math.max(166, Math.round(centerW * 1.05));
+        h = ry * 2 + 120;
+      } else if (w < 768) {
+        centerW = 215;
+        rx = Math.min(245, Math.round(w * 0.35));
+        ry = 220;
+        h = 600;
+      } else if (w < 1024) {
+        centerW = 260;
+        rx = Math.min(310, Math.round(w * 0.34));
+        ry = 248;
+        h = 680;
+      } else {
+        centerW = 292;
+        rx = 375;
+        ry = 255;
+        h = 710;
+      }
+
+      radiusRef.current = { rx, ry };
+      setStageSize({ h, centerW, rx, ry });
+    };
+
+    updateSize();
+    window.addEventListener("resize", updateSize);
+    return () => window.removeEventListener("resize", updateSize);
+  }, []);
+
+  // 60fps smooth circular orbiting loop (cards stay upright & readable!)
+  useEffect(() => {
+    const count = categories.length;
+    const step = (Math.PI * 2) / count;
+    const omega = (Math.PI * 2) / 34; // smooth 34s full circle
+    let rafId = 0;
+    let prev = performance.now();
+
+    const positionNodes = () => {
+      const { rx, ry } = radiusRef.current;
+      const base = angleRef.current;
+      for (let i = 0; i < count; i++) {
+        const el = nodeRefs.current[i];
+        if (!el) continue;
+        const theta = base + i * step;
+        const x = Math.cos(theta) * rx;
+        const y = Math.sin(theta) * ry;
+        const depth = (Math.sin(theta) + 1) / 2; // subtle foreground emphasis at bottom arc
+        const scale = 0.92 + depth * 0.1;
+        el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) scale(${scale.toFixed(3)})`;
+        el.style.zIndex = String(Math.round(20 + depth * 15));
+      }
+    };
+
+    positionNodes();
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - prev) / 1000, 0.05);
+      prev = now;
+      if (
+        !hoveredRef.current &&
+        !modalOpenRef.current &&
+        !reducedMotionRef.current &&
+        document.visibilityState === "visible"
+      ) {
+        angleRef.current += omega * dt;
+      }
+      positionNodes();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [categories.length]);
+
+  // Modal keyboard controls + body scroll lock
+  useEffect(() => {
+    if (selectedIdx === null && !menuZoomOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedIdx(null);
+        setMenuZoomOpen(false);
+      } else if (selectedIdx !== null && e.key === "ArrowRight") {
+        setSelectedIdx((i) => (i === null ? null : (i + 1) % categories.length));
+      } else if (selectedIdx !== null && e.key === "ArrowLeft") {
+        setSelectedIdx((i) =>
+          i === null ? null : (i - 1 + categories.length) % categories.length,
+        );
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [selectedIdx, menuZoomOpen, categories.length]);
+
+  const activeCategory = selectedIdx !== null ? categories[selectedIdx] : null;
+
   return (
-    <section style={{ background: c.bg, paddingBottom: 80 }}>
+    <section className="overflow-hidden" style={{ background: c.bg, paddingBottom: 80 }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
         {/* Section label */}
-        <div className="text-center mb-10">
+        <div className="text-center mb-6 sm:mb-8">
           <div
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-4"
             style={{ background: `${c.orange}18`, border: `1px solid ${c.orange}33` }}
@@ -849,142 +890,184 @@ function MenuSection() {
               className="text-[11px] font-bold uppercase tracking-widest"
               style={{ color: c.orange }}
             >
-              Full Menu
+              Interactive Menu Circle
             </span>
           </div>
           <h2
             className="font-black uppercase"
             style={{
               fontFamily: "Barlow Condensed, sans-serif",
-              fontSize: "clamp(2rem,5vw,3rem)",
+              fontSize: "clamp(2rem,5vw,3.1rem)",
               color: c.text,
             }}
           >
             Fuel Your <span style={{ color: c.orange }}>Performance</span>
           </h2>
           <p className="text-[14px] mt-2 max-w-md mx-auto" style={{ color: c.muted }}>
-            All prices in INR. Fresh, healthy, and made for your fitness goals.
+            Click any moving category around the menu to open its full price list — close it and the
+            circle keeps moving.
           </p>
         </div>
 
-        {/* Row 1 — Protein Shakes + Smoothies */}
-        <div className="grid md:grid-cols-2 gap-5 mb-5">
-          <MenuCard
-            icon="cup"
-            title="Protein Shakes"
-            subtitle="Premium recovery for peak performance."
-            accent={c.orange}
-            items={[
-              { name: "Dry Fruit", price: "180" },
-              { name: "Apple Cinnamon", price: "160" },
-              { name: "Peanut Butter", price: "150" },
-              { name: "Chocolate Cream", price: "150" },
-              { name: "Coffee", price: "150" },
-              { name: "Banana Dates", price: "130" },
-              { name: "Vanilla", price: "150" },
-            ]}
-          />
-          <MenuCard
-            icon="leaf"
-            title="Smoothies"
-            subtitle="Natural energy & nutrient boost."
-            accent={c.lime}
-            items={[
-              { name: "Dry Fruit", price: "130" },
-              { name: "Blueberry / Strawberry / Mango", price: "120" },
-              { name: "Chocolate Cream", price: "150" },
-              { name: "Dates / Grape", price: "150" },
-              { name: "Oats / Banana", price: "80" },
-            ]}
-          />
-        </div>
-
-        {/* Row 2 — Oats & Bowls + Salads & Sandwiches */}
-        <div className="grid md:grid-cols-2 gap-5 mb-5">
-          <MenuCard
-            icon="bowl"
-            title="Oats & Bowls"
-            subtitle="Perfect pre or post-workout fuel."
-            accent={c.cyan}
-            items={[
-              { name: "Nutty Fruit", price: "130" },
-              { name: "Rolled Oats with Chia", price: "100" },
-              { name: "Oats Mix Fruit / Chocolate Bowl", price: "100" },
-            ]}
-          />
-          <MenuCard
-            icon="salad"
-            title="Salads & Sandwiches"
-            accent={c.lime}
-            items={[
-              { name: "Fruit Salad Bowl", price: "150" },
-              { name: "Veg Salad", price: "120" },
-              { name: "Choco-PB Banana Sandwich", price: "100" },
-              { name: "PB Banana Sandwich", price: "80" },
-            ]}
-          />
-        </div>
-
-        {/* Row 3 — Hydration full width */}
-        <div className="mb-5">
-          <HydrationTable />
-        </div>
-
-        {/* Row 4 — Power Combos full width */}
-        <div className="mb-5">
-          <PowerCombos />
-        </div>
-
-        {/* ── ACTUAL MENU PHOTO ── */}
-        <div className="mb-5">
-          <div className="text-center mb-6">
-            <div
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-3"
-              style={{ background: `${c.orange}18`, border: `1px solid ${c.orange}33` }}
-            >
-              <span
-                className="text-[11px] font-bold uppercase tracking-widest"
-                style={{ color: c.orange }}
-              >
-                Our Menu
-              </span>
-            </div>
-            <h3
-              className="font-black uppercase"
-              style={{
-                fontFamily: "Barlow Condensed, sans-serif",
-                fontSize: "clamp(1.6rem,4vw,2.4rem)",
-                color: c.text,
-              }}
-            >
-              The Full <span style={{ color: c.orange }}>Menu Board</span>
-            </h3>
-            <p className="text-[13px] mt-1" style={{ color: c.muted }}>
-              Scan or read the complete in-store menu
-            </p>
-          </div>
-
+        {/* Circular Orbit Stage: Menu Photo in Center + 7 Orbiting Category Lists */}
+        <div
+          ref={stageRef}
+          className="relative w-full mx-auto select-none mb-8"
+          style={{ height: `${stageSize.h}px` }}
+          onMouseEnter={() => {
+            hoveredRef.current = true;
+          }}
+          onMouseLeave={() => {
+            hoveredRef.current = false;
+          }}
+        >
+          {/* Ambient radial glow */}
           <div
-            className="rounded-[24px] overflow-hidden"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
             style={{
-              border: `2px solid ${c.orange}44`,
+              width: `${Math.min(760, stageSize.rx * 2.2)}px`,
+              height: `${Math.min(560, stageSize.ry * 2.1)}px`,
+              background: c.isDark
+                ? `radial-gradient(ellipse at center, ${c.orange}20 0%, #f59e0b10 45%, transparent 72%)`
+                : `radial-gradient(ellipse at center, ${c.orange}16 0%, #f59e0b0e 45%, transparent 72%)`,
+            }}
+          />
+
+          {/* Outer Dashed Orbit Ring matching exact ellipse path */}
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full orbit-glow-ring"
+            style={{
+              width: `${stageSize.rx * 2}px`,
+              height: `${stageSize.ry * 2}px`,
+              border: `1.5px dashed ${c.isDark ? "rgba(245,158,11,0.42)" : "rgba(217,60,8,0.3)"}`,
               boxShadow: c.isDark
-                ? `0 0 60px ${c.orange}18, 0 8px 40px rgba(0,0,0,0.4)`
-                : `0 8px 40px rgba(0,0,0,0.12)`,
+                ? `0 0 36px ${c.orange}14, inset 0 0 36px ${c.orange}0d`
+                : `0 0 30px ${c.orange}10`,
+            }}
+          />
+
+          {/* Inner Subtle Ring */}
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              width: `${Math.round(stageSize.rx * 1.45)}px`,
+              height: `${Math.round(stageSize.ry * 1.45)}px`,
+              border: `1px solid ${c.isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"}`,
+            }}
+          />
+
+          {/* CENTERPIECE: Full AB Protein Hub Menu Photo */}
+          <button
+            type="button"
+            onClick={() => setMenuZoomOpen(true)}
+            aria-label="Zoom full AB Protein Hub menu photo"
+            className="group absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 rounded-[22px] overflow-hidden cursor-pointer transition-transform duration-300 hover:scale-[1.03] focus:outline-none"
+            style={{
+              width: `${stageSize.centerW}px`,
+              border: `2.5px solid ${c.orange}88`,
+              background: "#000",
+              boxShadow: c.isDark
+                ? `0 0 55px ${c.orange}33, 0 22px 50px rgba(0,0,0,0.85)`
+                : `0 0 38px ${c.orange}22, 0 20px 48px rgba(0,0,0,0.22)`,
             }}
           >
             <img
               src={menuPhotoImg}
               alt="AB Protein Hub full menu"
               className="w-full h-auto block"
-              style={{
-                display: "block",
-                maxHeight: "90vh",
-                objectFit: "contain",
-                background: "#000",
-              }}
             />
-          </div>
+            <div
+              className="absolute inset-x-0 bottom-0 py-2.5 px-3 flex items-center justify-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity"
+              style={{
+                background: "linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.35) 70%, transparent 100%)",
+              }}
+            >
+              <ZoomIn size={13} className="text-[#fbbf24]" />
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-white">
+                Tap Menu to Zoom
+              </span>
+            </div>
+          </button>
+
+          {/* 7 Orbiting Category Cards */}
+          {categories.map((cat, idx) => (
+            <button
+              key={cat.id}
+              ref={(el) => {
+                nodeRefs.current[idx] = el;
+              }}
+              type="button"
+              onClick={() => setSelectedIdx(idx)}
+              className="absolute left-1/2 top-1/2 will-change-transform cursor-pointer text-left rounded-[18px] px-3 py-2.5 sm:px-4 sm:py-3 transition-shadow duration-200 hover:shadow-2xl group focus:outline-none"
+              style={{
+                width: stageSize.centerW < 200 ? "136px" : "186px",
+                background: c.isDark ? "rgba(18,18,18,0.92)" : "rgba(255,255,255,0.96)",
+                border: `1.5px solid ${cat.accent}66`,
+                backdropFilter: "blur(12px)",
+                boxShadow: c.isDark
+                  ? `0 12px 28px rgba(0,0,0,0.7), 0 0 18px ${cat.accent}26`
+                  : `0 10px 26px rgba(0,0,0,0.12), 0 0 14px ${cat.accent}1f`,
+              }}
+            >
+              <div className="flex items-center gap-2 sm:gap-2.5">
+                <div
+                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-[11px] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  style={{ background: `${cat.accent}22`, border: `1px solid ${cat.accent}44` }}
+                >
+                  <SvgIcon name={cat.icon} size={stageSize.centerW < 200 ? 16 : 20} color={cat.accent} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div
+                    className="font-black uppercase leading-tight truncate text-[12px] sm:text-[14px]"
+                    style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.text }}
+                  >
+                    {stageSize.centerW < 200 ? cat.shortTitle : cat.title}
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className="text-[10px] sm:text-[11px] font-bold" style={{ color: cat.accent }}>
+                      From {cat.priceFrom}
+                    </span>
+                    <span className="hidden sm:inline text-[10px]" style={{ color: c.muted }}>
+                      · {cat.items.length} items
+                    </span>
+                  </div>
+                </div>
+              </div>
+              {/* Mini preview of top 2 items on larger screens */}
+              <div className="hidden sm:block mt-2 pt-1.5 space-y-0.5" style={{ borderTop: `1px solid ${c.borderFaint}` }}>
+                {cat.items.slice(0, 2).map((item) => (
+                  <div key={item.name} className="flex items-center justify-between gap-2 text-[10px]">
+                    <span className="truncate" style={{ color: c.muted }}>
+                      {item.name}
+                    </span>
+                    <span className="font-bold shrink-0" style={{ color: cat.accent }}>
+                      ₹{item.price}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Quick-tap Category Pills (handy shortcut on mobile & desktop) */}
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+          {categories.map((cat, idx) => (
+            <button
+              key={`pill-${cat.id}`}
+              type="button"
+              onClick={() => setSelectedIdx(idx)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all hover:scale-105 cursor-pointer"
+              style={{
+                background: c.card,
+                border: `1px solid ${cat.accent}55`,
+                color: c.text,
+              }}
+            >
+              <SvgIcon name={cat.icon} size={13} color={cat.accent} />
+              {cat.shortTitle}
+            </button>
+          ))}
         </div>
 
         {/* Swiggy / Zomato badge */}
@@ -1021,9 +1104,204 @@ function MenuSection() {
 
         {/* Small print */}
         <p className="text-center text-[11px] mt-4" style={{ color: c.muted }}>
-          Prices are in INR. Menu subject to change. Keep your menu clean.
+          Prices are in INR. Menu subject to change.
         </p>
       </div>
+
+      {/* ── EXPANDED CATEGORY MODAL (pauses orbit while open, resumes on close) ── */}
+      {activeCategory && selectedIdx !== null && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+          onClick={() => setSelectedIdx(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeCategory.title}
+        >
+          {/* Prev Category */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedIdx((selectedIdx - 1 + categories.length) % categories.length);
+            }}
+            aria-label="Previous category"
+            className="hidden sm:flex absolute left-6 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white items-center justify-center cursor-pointer transition-all"
+          >
+            <ChevronLeft size={24} />
+          </button>
+
+          {/* Next Category */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedIdx((selectedIdx + 1) % categories.length);
+            }}
+            aria-label="Next category"
+            className="hidden sm:flex absolute right-6 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white items-center justify-center cursor-pointer transition-all"
+          >
+            <ChevronRight size={24} />
+          </button>
+
+          <div
+            className="animate-menu-pop relative w-full max-w-lg rounded-[26px] overflow-hidden shadow-2xl"
+            style={{
+              background: c.card,
+              border: `2px solid ${activeCategory.accent}88`,
+              boxShadow: `0 24px 64px rgba(0,0,0,0.55), 0 0 40px ${activeCategory.accent}28`,
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div
+              className="px-6 py-5 flex items-center gap-4"
+              style={{
+                background: `${activeCategory.accent}20`,
+                borderBottom: `1px solid ${activeCategory.accent}44`,
+              }}
+            >
+              <div
+                className="w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0"
+                style={{
+                  background: `${activeCategory.accent}26`,
+                  border: `1.5px solid ${activeCategory.accent}55`,
+                }}
+              >
+                <SvgIcon name={activeCategory.icon} size={26} color={activeCategory.accent} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3
+                    className="font-black uppercase text-[24px] leading-none"
+                    style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.text }}
+                  >
+                    {activeCategory.title}
+                  </h3>
+                  {activeCategory.badge && (
+                    <span
+                      className="text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider text-white"
+                      style={{ background: activeCategory.accent }}
+                    >
+                      {activeCategory.badge}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[12px] italic mt-1" style={{ color: c.muted }}>
+                  {activeCategory.subtitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedIdx(null)}
+                aria-label="Close and resume circle"
+                className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-transform hover:scale-110"
+                style={{
+                  background: c.isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)",
+                  color: c.text,
+                }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Full Itemized Price List */}
+            <div className="p-6 max-h-[60vh] overflow-y-auto space-y-2.5">
+              {activeCategory.items.map((item, i) => (
+                <div
+                  key={item.name}
+                  className="flex items-center justify-between gap-4 px-4 py-3 rounded-[14px]"
+                  style={{
+                    background: i % 2 === 0 ? `${activeCategory.accent}10` : c.faint,
+                    border: `1px solid ${activeCategory.accent}22`,
+                  }}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <SvgIcon name="check" size={14} color={activeCategory.accent} />
+                    <span className="text-[14px] font-medium" style={{ color: c.text }}>
+                      {item.name}
+                    </span>
+                  </div>
+                  <span
+                    className="font-black text-[18px] shrink-0"
+                    style={{
+                      fontFamily: "Barlow Condensed, sans-serif",
+                      color: activeCategory.accent,
+                    }}
+                  >
+                    ₹{item.price}/-
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer Controls */}
+            <div
+              className="px-6 py-4 flex items-center justify-between gap-3"
+              style={{ borderTop: `1px solid ${c.border}`, background: c.surface }}
+            >
+              <div className="flex sm:hidden items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedIdx((selectedIdx - 1 + categories.length) % categories.length)
+                  }
+                  className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{ background: c.card, border: `1px solid ${c.border}`, color: c.text }}
+                  aria-label="Previous"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIdx((selectedIdx + 1) % categories.length)}
+                  className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer"
+                  style={{ background: c.card, border: `1px solid ${c.border}`, color: c.text }}
+                  aria-label="Next"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+              <span className="hidden sm:inline text-[11px] font-medium" style={{ color: c.muted }}>
+                {selectedIdx + 1} of {categories.length} · Circle paused while viewing
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedIdx(null)}
+                className="ml-auto px-5 py-2 rounded-full text-[12px] font-bold text-white cursor-pointer transition-transform hover:scale-105"
+                style={{ background: activeCategory.accent }}
+              >
+                Close &amp; Resume
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── FULL MENU PHOTO ZOOM LIGHTBOX ── */}
+      {menuZoomOpen && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md"
+          onClick={() => setMenuZoomOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full AB Protein Hub menu photo"
+        >
+          <button
+            type="button"
+            onClick={() => setMenuZoomOpen(false)}
+            aria-label="Close zoomed menu photo"
+            className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+          >
+            <X size={20} />
+          </button>
+          <img
+            src={menuPhotoImg}
+            alt="AB Protein Hub full menu zoomed"
+            className="animate-menu-pop max-w-full max-h-[90vh] rounded-[20px] object-contain shadow-2xl border border-white/15"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </section>
   );
 }

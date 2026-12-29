@@ -617,12 +617,28 @@ html.theme-switching *::after {
   animation: protein-orbit-counter 8s linear infinite;
 }
 
+/* ── MENU ORBIT POP-IN ── */
+@keyframes menu-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.animate-menu-pop {
+  animation: menu-pop-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .protein-orbit-track,
   .protein-orbit-item,
   .orbit-glow-ring,
   .ig-ring-spin,
-  .ig-ring-counter {
+  .ig-ring-counter,
+  .animate-menu-pop {
     animation: none !important;
   }
 }
