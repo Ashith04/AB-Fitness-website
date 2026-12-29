@@ -24,8 +24,13 @@ import trainer2Img from "@/imports/WhatsApp_Image_2026-08-16_at_7.24.30_PM.jpeg"
 import thareshImg from "@/imports/THARESH.png";
 import sujayImg from "@/imports/SUJAY.png";
 import gymVideo from "@/imports/AB_fitness_v.mp4";
+import reelVideo1 from "@/imports/ab_fit_1.mp4";
 import abtImg from "@/imports/ABabt.jpeg";
 import eventFlyerImg from "@/imports/eventcard.png";
+import upcomingEvent1Img from "@/imports/upcoming event1.jpeg";
+import offerNewYearImg from "@/imports/offer-new-year.jpg";
+import offerRelaxRechargeImg from "@/imports/offer-relax-recharge.jpg";
+import offerChristmasNewYearImg from "@/imports/offer-christmas-new-year.jpg";
 import GymStatusBadge from "@/components/GymStatusBadge";
 import FreeTrialModal from "@/components/FreeTrialModal";
 import MobileQuickBar from "@/components/MobileQuickBar";
@@ -2499,9 +2504,13 @@ function Trainers() {
 // ─── SCHEDULE ─────────────────────────────────────────────────────────────────
 function Schedule() {
   const c = useC();
+  const [sessionFilter, setSessionFilter] = useState<"all" | "morning" | "evening">("all");
+  const [activeClass, setActiveClass] = useState<string>("All");
+
   const scheduleData = [
     {
       time: "06:00–07:00",
+      period: "morning" as const,
       mon: "Strength",
       tue: "Yoga",
       wed: "CrossFit",
@@ -2511,6 +2520,7 @@ function Schedule() {
     },
     {
       time: "07:00–08:00",
+      period: "morning" as const,
       mon: "Yoga",
       tue: "CrossFit",
       wed: "Yoga",
@@ -2520,6 +2530,7 @@ function Schedule() {
     },
     {
       time: "08:00–09:00",
+      period: "morning" as const,
       mon: "CrossFit",
       tue: "Strength",
       wed: "Kickboxing",
@@ -2529,6 +2540,7 @@ function Schedule() {
     },
     {
       time: "17:00–18:00",
+      period: "evening" as const,
       mon: "CrossFit",
       tue: "CrossFit",
       wed: "CrossFit",
@@ -2538,6 +2550,7 @@ function Schedule() {
     },
     {
       time: "18:00–19:00",
+      period: "evening" as const,
       mon: "Strength",
       tue: "Cardio",
       wed: "CrossFit",
@@ -2547,6 +2560,7 @@ function Schedule() {
     },
     {
       time: "19:00–20:00",
+      period: "evening" as const,
       mon: "Yoga",
       tue: "Bootcamp",
       wed: "CrossFit",
@@ -2556,50 +2570,182 @@ function Schedule() {
     },
   ];
 
-  const classPill: Record<string, { bg: string; color: string }> = c.isDark
-    ? {
-        Strength: { bg: `${c.orange}20`, color: c.orange },
-        Yoga: { bg: "#00ff8820", color: "#00cc66" },
-        CrossFit: { bg: `${c.lime}20`, color: c.lime },
-        Cardio: { bg: `${c.cyan}20`, color: c.cyan },
-        Boxing: { bg: "#ff00aa20", color: "#ff66cc" },
-        Kickboxing: { bg: "#ff00aa20", color: "#ff66cc" },
-        Bootcamp: { bg: "#ffaa0020", color: "#ffaa00" },
-      }
-    : {
-        Strength: { bg: `${c.orange}18`, color: c.orange },
-        Yoga: { bg: "#00aa5518", color: "#007a3d" },
-        CrossFit: { bg: `${c.lime}25`, color: c.lime },
-        Cardio: { bg: `${c.cyan}18`, color: c.cyan },
-        Boxing: { bg: "#cc006618", color: "#aa0055" },
-        Kickboxing: { bg: "#cc006618", color: "#aa0055" },
-        Bootcamp: { bg: "#aa660018", color: "#7a4400" },
-      };
+  // Restrained dot accents (clean dark-studio palette — no pastel rainbow pills)
+  const classDot: Record<string, string> = {
+    Strength: "#ff4800",
+    CrossFit: "#a3e635",
+    Cardio: "#38bdf8",
+    Boxing: "#fb7185",
+    Kickboxing: "#fb7185",
+    Bootcamp: "#f59e0b",
+    Yoga: "#34d399",
+  };
+
+  const classOptions = [
+    "All",
+    "Strength",
+    "CrossFit",
+    "Cardio",
+    "Boxing",
+    "Kickboxing",
+    "Bootcamp",
+    "Yoga",
+  ];
+  const visibleRows =
+    sessionFilter === "all"
+      ? scheduleData
+      : scheduleData.filter((r) => r.period === sessionFilter);
 
   return (
-    <Section bg={c.surface} border>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <Reveal className="text-center mb-12">
-          <SectionLabel text="Class Schedule" center />
-          <Heading center>
-            Training Classes <span style={{ color: c.orange }}>Schedule</span>
-          </Heading>
-        </Reveal>
-        <Reveal delay={120} dir="scale">
-          <div
-            className="overflow-x-auto rounded-[20px]"
-            style={{ border: `1px solid ${c.orange}33` }}
+    <section
+      className="relative py-12 md:py-16 overflow-hidden bg-black"
+      style={{ borderTop: `1px solid ${c.orange}22` }}
+    >
+      {/* Full-bleed muted looping background video (Reel 1) */}
+      <video
+        src={reelVideo1}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
+      />
+
+      {/* Very light scrim so Reel 1 plays bright and crisp behind the timetable */}
+      <div
+        className="absolute inset-0 z-[1] pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(8,8,8,0.18) 0%, rgba(8,8,8,0.08) 50%, rgba(8,8,8,0.24) 100%)",
+        }}
+      />
+
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6">
+        {/* Clean Editorial Header */}
+        <Reveal className="text-center mb-6">
+          <p
+            className="text-[11px] font-semibold uppercase tracking-[0.28em] mb-2"
+            style={{ color: "#ff6a2b" }}
           >
-            <table className="w-full text-sm border-collapse min-w-[680px]">
+            Weekly Timetable
+          </p>
+          <h2
+            className="font-black uppercase leading-none tracking-tight text-white"
+            style={{
+              fontFamily: "Barlow Condensed, sans-serif",
+              fontSize: "clamp(1.9rem, 4vw, 2.8rem)",
+              textShadow: "0 3px 16px rgba(0,0,0,0.65)",
+            }}
+          >
+            Training Classes <span style={{ color: "#ff5a1f" }}>Schedule</span>
+          </h2>
+          <p
+            className="mt-2 text-[12px] font-medium"
+            style={{ color: "rgba(255,255,255,0.88)", textShadow: "0 1px 8px rgba(0,0,0,0.65)" }}
+          >
+            Monday – Saturday · Morning &amp; evening coach-led batches
+          </p>
+        </Reveal>
+
+        {/* Minimal Session & Class Filter Bar */}
+        <Reveal
+          delay={60}
+          className="mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+        >
+          {/* Session segmented toggle */}
+          <div
+            className="inline-flex p-1 rounded-full self-start lg:self-auto backdrop-blur-md"
+            style={{
+              background: "rgba(255,255,255,0.08)",
+              border: "1px solid rgba(255,255,255,0.14)",
+            }}
+          >
+            {(
+              [
+                { id: "all", label: "All Sessions" },
+                { id: "morning", label: "Morning" },
+                { id: "evening", label: "Evening" },
+              ] as const
+            ).map((opt) => {
+              const active = sessionFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setSessionFilter(opt.id)}
+                  className="px-3.5 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition-colors cursor-pointer"
+                  style={{
+                    background: active ? "#ffffff" : "transparent",
+                    color: active ? "#0d0d0d" : "rgba(255,255,255,0.78)",
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Subtle class highlight chips */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            {classOptions.map((cls) => {
+              const active = activeClass === cls;
+              const dot = classDot[cls];
+              return (
+                <button
+                  key={cls}
+                  type="button"
+                  onClick={() => setActiveClass(cls)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-all cursor-pointer backdrop-blur-md"
+                  style={{
+                    background: active ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.05)",
+                    border: `1px solid ${active ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.12)"}`,
+                    color: active ? "#ffffff" : "rgba(255,255,255,0.72)",
+                  }}
+                >
+                  {dot && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      style={{ background: dot }}
+                    />
+                  )}
+                  {cls}
+                </button>
+              );
+            })}
+          </div>
+        </Reveal>
+
+        {/* Compact Frosted Glass Timetable Grid */}
+        <Reveal delay={100}>
+          <div
+            className="overflow-x-auto rounded-[18px] backdrop-blur-[2px]"
+            style={{
+              background: "rgba(0,0,0,0.3)",
+              border: "1px solid rgba(255,255,255,0.22)",
+              boxShadow: "0 16px 40px rgba(0,0,0,0.35)",
+            }}
+          >
+            <table className="w-full border-collapse min-w-[600px]">
               <thead>
-                <tr style={{ background: c.orange }}>
-                  <th className="p-4 text-white font-bold text-left text-[11px] uppercase tracking-wider">
+                <tr
+                  style={{
+                    background: "rgba(255,255,255,0.08)",
+                    borderBottom: "1px solid rgba(255,255,255,0.14)",
+                  }}
+                >
+                  <th
+                    className="py-3 px-4 text-left text-[10px] font-semibold uppercase tracking-[0.16em]"
+                    style={{ color: "rgba(255,255,255,0.72)" }}
+                  >
                     Time
                   </th>
-                  {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].map((d) => (
+                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
                     <th
                       key={d}
-                      className="p-4 text-white font-bold text-center text-[11px] uppercase tracking-wider"
+                      className="py-3 px-2 text-center text-[10px] font-semibold uppercase tracking-[0.16em]"
+                      style={{ color: "rgba(255,255,255,0.88)" }}
                     >
                       {d}
                     </th>
@@ -2607,33 +2753,57 @@ function Schedule() {
                 </tr>
               </thead>
               <tbody>
-                {scheduleData.map((row, i) => (
+                {visibleRows.map((row, i) => (
                   <tr
                     key={row.time}
                     style={{
-                      background: i % 2 === 0 ? c.card : c.surface,
-                      borderBottom: `1px solid ${c.borderFaint}`,
+                      borderBottom:
+                        i < visibleRows.length - 1 ? "1px solid rgba(255,255,255,0.1)" : "none",
                     }}
                   >
                     <td
-                      className="p-3 font-mono text-[11px] border-r"
-                      style={{ color: c.muted, borderColor: c.borderFaint }}
+                      className="py-2.5 px-4 font-mono text-[11px] tabular-nums whitespace-nowrap"
+                      style={{
+                        color: "rgba(255,255,255,0.82)",
+                        borderRight: "1px solid rgba(255,255,255,0.1)",
+                      }}
                     >
-                      {row.time}
+                      <div>{row.time}</div>
+                      <div
+                        className="text-[9px] font-sans uppercase tracking-[0.14em]"
+                        style={{ color: "rgba(255,255,255,0.5)" }}
+                      >
+                        {row.period}
+                      </div>
                     </td>
                     {(["mon", "tue", "wed", "thu", "fri", "sat"] as const).map((d) => {
-                      const s = classPill[row[d]] || {
-                        bg: c.border,
-                        color: c.muted,
-                      };
+                      const cls = row[d];
+                      const dot = classDot[cls] || "#ffffff";
+                      const isHighlighted = activeClass === "All" || activeClass === cls;
                       return (
-                        <td key={d} className="p-2 text-center">
-                          <span
-                            className="inline-block px-2.5 py-1 text-[11px] font-bold rounded-full"
-                            style={{ background: s.bg, color: s.color }}
-                          >
-                            {row[d]}
-                          </span>
+                        <td
+                          key={d}
+                          className="py-2.5 px-2 text-center transition-all duration-200"
+                          style={{
+                            opacity: isHighlighted ? 1 : 0.25,
+                            background:
+                              activeClass !== "All" && isHighlighted
+                                ? "rgba(255,255,255,0.1)"
+                                : "transparent",
+                          }}
+                        >
+                          <div className="inline-flex items-center justify-center gap-1.5">
+                            <span
+                              className="w-1.5 h-1.5 rounded-full shrink-0"
+                              style={{ background: dot }}
+                            />
+                            <span
+                              className="text-[12px] font-semibold text-white whitespace-nowrap"
+                              style={{ textShadow: "0 1px 4px rgba(0,0,0,0.6)" }}
+                            >
+                              {cls}
+                            </span>
+                          </div>
                         </td>
                       );
                     })}
@@ -2644,7 +2814,7 @@ function Schedule() {
           </div>
         </Reveal>
       </div>
-    </Section>
+    </section>
   );
 }
 
@@ -3355,14 +3525,27 @@ function Gallery() {
   }, [activePhoto, gallery.length]);
 
   return (
-    <Section id="gallery" bg={c.bg} border>
+    <Section id="gallery" bg="#080808" border>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <Reveal className="text-center mb-12">
-          <SectionLabel text="Gym Floor" center />
-          <Heading center>
-            Inside <span style={{ color: c.orange }}>AB Fitness</span> Kavoor
-          </Heading>
-          <p className="text-[14px] max-w-lg mx-auto mt-2" style={{ color: c.muted }}>
+          <p
+            className="text-[11px] font-bold uppercase tracking-[0.35em] mb-3 inline-flex items-center gap-3"
+            style={{ color: "#ff4800" }}
+          >
+            <span className="h-px w-8 rounded-full" style={{ background: "#ff4800" }} />
+            Gym Floor
+            <span className="h-px w-8 rounded-full" style={{ background: "#ff4800" }} />
+          </p>
+          <h2
+            className="font-black uppercase leading-none tracking-tight text-white"
+            style={{
+              fontFamily: "Barlow Condensed, sans-serif",
+              fontSize: "clamp(2.2rem, 5vw, 3.6rem)",
+            }}
+          >
+            Inside <span style={{ color: "#ff4800" }}>AB Fitness</span> Kavoor
+          </h2>
+          <p className="text-[14px] max-w-lg mx-auto mt-3" style={{ color: "rgba(255,255,255,0.68)" }}>
             Hover or tap any photo to explore our training zones, equipment, and facilities.
           </p>
         </Reveal>
@@ -3733,370 +3916,294 @@ const EVENTS: EventItem[] = [
 ];
 
 // ─── EVENTS ───────────────────────────────────────────────────────────────────
+// ─── EVENTS & OFFERS (3-CARD CENTERED AUTO-SLIDER) ───────────────────────────
+const OFFER_POSTERS = [
+  {
+    id: "christmas-new-year-offer",
+    title: "Christmas & New Year Offer",
+    image: offerChristmasNewYearImg,
+  },
+  { id: "new-year-offer", title: "New Year Special Offer", image: offerNewYearImg },
+  { id: "relax-recharge", title: "Relax & Recharge Therapy", image: offerRelaxRechargeImg },
+  {
+    id: "dasara-ayudha-pooja-2026",
+    title: "Dasara & Ayudha Pooja Celebration",
+    image: upcomingEvent1Img,
+  },
+  { id: "annual-2025", title: "1st Year Annual Celebration", image: eventFlyerImg },
+];
+
 function Events() {
   const c = useC();
-  const [tab, setTab] = useState<"upcoming" | "completed">("upcoming");
-  const upcoming = EVENTS.filter((e) => e.type === "upcoming");
-  const completed = EVENTS.filter((e) => e.type === "completed");
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [zoomed, setZoomed] = useState<(typeof OFFER_POSTERS)[number] | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  const total = OFFER_POSTERS.length;
+
+  useEffect(() => {
+    if (paused || hovered || zoomed) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      setActive((prev) => (prev + 1) % total);
+    }, 2800);
+    return () => window.clearInterval(timer);
+  }, [paused, hovered, zoomed, total]);
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomed(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [zoomed]);
+
+  const goPrev = () => setActive((prev) => (prev - 1 + total) % total);
+  const goNext = () => setActive((prev) => (prev + 1) % total);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(dx) > 40) {
+      if (dx < 0) goNext();
+      else goPrev();
+    }
+  };
+
+  const getOffset = (idx: number) => {
+    let diff = idx - active;
+    if (diff > total / 2) diff -= total;
+    if (diff < -total / 2) diff += total;
+    return diff;
+  };
 
   return (
     <Section id="events" bg={c.surface} border>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Header */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 overflow-hidden">
         <Reveal className="text-center mb-10">
-          <SectionLabel text="Events" center />
+          <SectionLabel text="Happening Now" center />
           <Heading center>
-            AB Fitness <span style={{ color: c.orange }}>Events</span>
+            Events &amp; <span style={{ color: c.orange }}>Offers</span>
           </Heading>
           <p className="mt-3 text-[14px] font-light max-w-md mx-auto" style={{ color: c.muted }}>
-            Competitions, celebrations, and milestones that define our community.
+            Festivals, membership deals, challenges, and important gym notices.
           </p>
         </Reveal>
 
-        {/* Tab switcher */}
-        <Reveal delay={80} className="flex justify-center mb-10">
+        <Reveal delay={80}>
           <div
-            className="inline-flex items-center gap-1 rounded-full p-1.5"
-            style={{ background: c.card, border: `1px solid ${c.border}` }}
+            className="relative mx-auto w-full"
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
           >
-            {(["upcoming", "completed"] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className="relative px-6 py-2.5 rounded-full text-[13px] font-bold transition-all duration-300 capitalize tracking-wide"
-                style={
-                  tab === t
-                    ? {
-                        background: c.orange,
-                        color: "#fff",
-                        boxShadow: c.isDark ? `0 0 16px ${c.orange}55` : `0 2px 12px ${c.orange}44`,
-                      }
-                    : { color: c.muted }
-                }
-              >
-                {t === "upcoming" ? "🟡 Upcoming" : "🟢 Completed"}
-              </button>
-            ))}
-          </div>
-        </Reveal>
+            <div className="relative h-[430px] sm:h-[490px] md:h-[520px] flex items-center justify-center">
+              {OFFER_POSTERS.map((poster, idx) => {
+                const offset = getOffset(idx);
+                const isCenter = offset === 0;
+                const isSide = Math.abs(offset) === 1;
+                const isVisible = isCenter || isSide;
+                const translateX =
+                  offset === 0
+                    ? "0%"
+                    : offset === -1
+                      ? "-92%"
+                      : offset === 1
+                        ? "92%"
+                        : offset < 0
+                          ? "-170%"
+                          : "170%";
+                const scale = isCenter ? 1 : isSide ? 0.78 : 0.62;
+                const opacity = isCenter ? 1 : isSide ? 0.62 : 0;
 
-        {/* Tab content with fade transition */}
-        <div style={{ minHeight: 340 }}>
-          {/* UPCOMING TAB */}
-          {tab === "upcoming" && (
-            <Reveal dir="up">
-              {upcoming.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 gap-6">
-                  {/* Animated dumbbell */}
-                  <div className="animate-float relative">
-                    <div
-                      className="w-20 h-20 rounded-full flex items-center justify-center"
-                      style={{
-                        background: `${c.orange}12`,
-                        border: `2px dashed ${c.orange}44`,
-                      }}
-                    >
-                      <Icon name="dumbbell" size={36} color={c.orange} />
-                    </div>
-                    <div
-                      className="absolute -top-1 -right-1 w-4 h-4 rounded-full animate-pulse-ring"
-                      style={{ background: c.orange, opacity: 0.5 }}
-                    />
-                  </div>
-                  <div className="text-center">
-                    <div
-                      className="font-black text-[22px] mb-2 uppercase tracking-widest"
-                      style={{
-                        fontFamily: "Barlow Condensed, sans-serif",
-                        color: c.text,
-                      }}
-                    >
-                      No Upcoming Events
-                    </div>
-                    <p className="text-[14px] font-light" style={{ color: c.muted }}>
-                      Stay tuned — something exciting is coming.
-                    </p>
-                  </div>
+                return (
                   <div
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-full text-[12px] font-semibold"
+                    key={poster.id}
+                    onClick={() => {
+                      if (isCenter) setPaused((p) => !p);
+                      else setActive(idx);
+                    }}
+                    role="button"
+                    tabIndex={isVisible ? 0 : -1}
+                    aria-label={
+                      isCenter
+                        ? paused
+                          ? `Resume slideshow (${poster.title})`
+                          : `Pause slideshow (${poster.title})`
+                        : `Show ${poster.title}`
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        if (isCenter) setPaused((p) => !p);
+                        else setActive(idx);
+                      } else if (e.key === "ArrowLeft") {
+                        goPrev();
+                      } else if (e.key === "ArrowRight") {
+                        goNext();
+                      }
+                    }}
+                    className="absolute left-1/2 top-1/2 w-[74vw] max-w-[340px] sm:w-[330px] md:w-[360px] aspect-[4/5] rounded-[22px] overflow-hidden cursor-pointer select-none bg-[#0a0a0a]"
                     style={{
-                      background: `${c.orange}12`,
-                      border: `1px solid ${c.orange}33`,
-                      color: c.orange,
+                      transform: `translate(-50%, -50%) translateX(${translateX}) scale(${scale})`,
+                      opacity,
+                      zIndex: isCenter ? 30 : isSide ? 20 : 10,
+                      pointerEvents: isVisible ? "auto" : "none",
+                      transition:
+                        "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, box-shadow 0.4s ease",
+                      border: `2px solid ${isCenter ? c.orange : c.isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)"}`,
+                      boxShadow: isCenter
+                        ? c.isDark
+                          ? `0 20px 54px rgba(0,0,0,0.75), 0 0 36px ${c.orange}2b`
+                          : `0 18px 46px rgba(0,0,0,0.22), 0 0 24px ${c.orange}20`
+                        : "0 10px 28px rgba(0,0,0,0.25)",
+                      filter: isCenter ? "none" : "brightness(0.82)",
                     }}
                   >
-                    <Icon name="target" size={14} color={c.orange} />
-                    Follow us on Instagram for announcements
-                  </div>
-                </div>
-              ) : (
-                <div className="grid md:grid-cols-2 gap-5">
-                  {upcoming.map((ev) => (
-                    <div
-                      key={ev.id}
-                      className="rounded-[20px] overflow-hidden"
-                      style={{
-                        background: c.card,
-                        border: `1px solid ${c.orange}44`,
-                      }}
-                    >
-                      {ev.image && (
-                        <img src={ev.image} alt={ev.title} className="w-full h-56 object-cover" />
-                      )}
-                      <div className="p-6">
-                        <div
-                          className="font-black text-[18px] uppercase mb-1"
-                          style={{
-                            fontFamily: "Barlow Condensed, sans-serif",
-                            color: c.text,
-                          }}
-                        >
-                          {ev.title}
-                        </div>
-                        <div className="text-[13px] font-semibold mb-4" style={{ color: c.orange }}>
-                          {ev.subtitle}
-                        </div>
-                        <div className="flex gap-4 text-[12px] mb-4" style={{ color: c.muted }}>
-                          <span className="flex items-center gap-1.5">
-                            <Icon name="calendar" size={13} color={c.orange} /> {ev.date}
-                          </span>
-                          <span className="flex items-center gap-1.5">
-                            <Icon name="time" size={13} color={c.cyan} /> {ev.time}
-                          </span>
-                        </div>
-                        <div
-                          className="text-[12px] mb-5 flex items-center gap-1.5"
-                          style={{ color: c.muted }}
-                        >
-                          <Icon name="location" size={13} color={c.orange} /> {ev.location}
-                        </div>
-                        {ev.registrationUrl && (
-                          <a
-                            href={ev.registrationUrl}
-                            className="inline-flex items-center gap-2 font-bold text-[13px] px-5 py-2.5 rounded-full text-white transition-all hover:scale-105"
-                            style={{ background: c.orange }}
-                          >
-                            Register Now <Icon name="arrow" size={14} color="#fff" />
-                          </a>
-                        )}
+                    <img
+                      src={poster.image}
+                      alt={poster.title}
+                      draggable={false}
+                      className="w-full h-full object-cover object-center block"
+                    />
+
+                    {isCenter && paused && (
+                      <div
+                        className="pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md"
+                        style={{
+                          background: "rgba(0,0,0,0.74)",
+                          border: `1px solid ${c.orange}88`,
+                        }}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#ff4800]" />
+                        Paused · Tap to Resume
                       </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </Reveal>
-          )}
+                    )}
 
-          {/* COMPLETED TAB */}
-          {tab === "completed" && (
-            <Reveal dir="up">
-              {completed.length === 0 ? (
-                <div className="text-center py-16" style={{ color: c.muted }}>
-                  No completed events yet.
-                </div>
-              ) : (
-                <div className="space-y-8">
-                  {completed.map((ev) => (
-                    <CompletedEventCard key={ev.id} ev={ev} c={c} />
-                  ))}
-                </div>
-              )}
-            </Reveal>
-          )}
-        </div>
-      </div>
-    </Section>
-  );
-}
+                    {isCenter && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setZoomed(poster);
+                        }}
+                        aria-label="Open full-size poster"
+                        className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center text-white backdrop-blur-md transition-transform hover:scale-110 cursor-pointer"
+                        style={{
+                          background: "rgba(0,0,0,0.65)",
+                          border: "1px solid rgba(255,255,255,0.22)",
+                        }}
+                      >
+                        <ZoomIn size={16} />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
 
-function CompletedEventCard({ ev, c }: { ev: EventItem; c: Colors }) {
-  const TIMELINE = ["Announced", "Event Day", "Competitions", "Winners", "Memories"];
-
-  return (
-    <div
-      className="rounded-[24px] overflow-hidden"
-      style={{
-        background: c.card,
-        border: `1px solid ${c.border}`,
-        boxShadow: c.isDark ? `0 0 40px ${c.orange}0a` : "0 4px 24px rgba(0,0,0,0.07)",
-      }}
-    >
-      <div className="grid lg:grid-cols-2 gap-0">
-        {/* Left — poster image */}
-        <div className="relative overflow-hidden" style={{ minHeight: 340 }}>
-          <img
-            src={ev.image}
-            alt={ev.title}
-            className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105"
-            style={{ minHeight: 300 }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background: "linear-gradient(to right, rgba(0,0,0,0.25) 0%, transparent 60%)",
-            }}
-          />
-          {/* Completed badge overlay */}
-          <div className="absolute top-4 left-4">
-            <div
-              className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full"
-              style={{
-                background: "rgba(0,0,0,0.75)",
-                color: "#4ade80",
-                border: "1px solid #4ade8055",
-                backdropFilter: "blur(6px)",
-              }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
-              Completed
-            </div>
-          </div>
-        </div>
-
-        {/* Right — details */}
-        <div className="p-6 sm:p-8 flex flex-col">
-          {/* Org name */}
-          <div
-            className="text-[11px] font-black uppercase tracking-[0.3em] mb-1"
-            style={{ color: c.orange }}
-          >
-            AB FITNESS GYM
-          </div>
-          <h3
-            className="font-black text-[22px] sm:text-[26px] leading-tight mb-1 uppercase"
-            style={{
-              fontFamily: "Barlow Condensed, sans-serif",
-              color: c.text,
-            }}
-          >
-            {ev.title}
-          </h3>
-          <div className="text-[14px] font-bold mb-4" style={{ color: c.muted }}>
-            {ev.subtitle}
-          </div>
-
-          {/* Date / Time / Location */}
-          <div className="flex flex-wrap gap-3 mb-5">
-            {[
-              { icon: "target", label: ev.date },
-              { icon: "running", label: ev.time },
-            ].map(({ icon, label }) => (
-              <div
-                key={label}
-                className="flex items-center gap-1.5 text-[12px] px-3 py-1.5 rounded-full"
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goPrev();
+                }}
+                aria-label="Previous poster"
+                className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all hover:scale-110 cursor-pointer"
                 style={{
-                  background: `${c.orange}14`,
-                  border: `1px solid ${c.orange}33`,
+                  background: c.isDark ? "rgba(18,18,18,0.92)" : "rgba(255,255,255,0.95)",
                   color: c.text,
+                  border: `1.5px solid ${c.orange}55`,
+                  boxShadow: "0 6px 20px rgba(0,0,0,0.2)",
                 }}
               >
-                <Icon name={icon} size={12} color={c.orange} />
-                {label}
-              </div>
-            ))}
-          </div>
-          <div
-            className="text-[12px] mb-5 flex items-center gap-3 flex-wrap"
-            style={{ color: c.muted }}
-          >
-            <span className="flex items-center gap-1.5">
-              <Icon name="location" size={13} color={c.orange} /> {ev.location}
-            </span>
-            <span style={{ color: c.border }}>·</span>
-            <span className="flex items-center gap-1.5">
-              <Icon name="phone" size={13} color={c.cyan} /> {ev.phone}
-            </span>
-          </div>
+                <ChevronLeft size={20} />
+              </button>
 
-          {/* Activities */}
-          <div className="mb-5">
-            <div
-              className="text-[11px] font-black uppercase tracking-widest mb-3"
-              style={{ color: c.muted }}
-            >
-              Events
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goNext();
+                }}
+                aria-label="Next poster"
+                className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all hover:scale-110 cursor-pointer"
+                style={{
+                  background: c.isDark ? "rgba(18,18,18,0.92)" : "rgba(255,255,255,0.95)",
+                  color: c.text,
+                  border: `1.5px solid ${c.orange}55`,
+                  boxShadow: "0 6px 20px rgba(0,0,0,0.2)",
+                }}
+              >
+                <ChevronRight size={20} />
+              </button>
             </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {ev.activities.map((a) => (
-                <div
-                  key={a}
-                  className="flex items-center gap-2 text-[12px] font-semibold"
-                  style={{ color: c.text }}
-                >
-                  <div
-                    className="w-1.5 h-1.5 rounded-full shrink-0"
-                    style={{ background: c.orange }}
+
+            <div className="mt-4 flex items-center justify-center gap-2">
+              {OFFER_POSTERS.map((poster, idx) => {
+                const isActive = idx === active;
+                return (
+                  <button
+                    key={poster.id}
+                    type="button"
+                    onClick={() => setActive(idx)}
+                    aria-label={`View ${poster.title}`}
+                    className="h-2 rounded-full transition-all duration-300 cursor-pointer"
+                    style={{
+                      width: isActive ? "28px" : "8px",
+                      background: isActive
+                        ? c.orange
+                        : c.isDark
+                          ? "rgba(255,255,255,0.22)"
+                          : "rgba(0,0,0,0.2)",
+                    }}
                   />
-                  {a}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
-
-          {/* Prize */}
-          <div
-            className="flex items-center gap-2 text-[12px] font-bold px-4 py-2.5 rounded-[12px] mb-6"
-            style={{
-              background: `${c.orange}14`,
-              border: `1px solid ${c.orange}33`,
-              color: c.orange,
-            }}
-          >
-            <Icon name="trophy" size={14} color={c.orange} />
-            {ev.prize}
-          </div>
-
-          {/* View event photos link */}
-          <a
-            href="#gallery"
-            className="inline-flex items-center gap-2 text-[13px] font-semibold transition-all hover:gap-3"
-            style={{ color: c.cyan }}
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" });
-            }}
-          >
-            View Event Photos <Icon name="arrow" size={14} color={c.cyan} />
-          </a>
-        </div>
+        </Reveal>
       </div>
 
-      {/* Timeline strip */}
-      <div className="px-6 sm:px-8 py-5" style={{ borderTop: `1px solid ${c.border}` }}>
+      {zoomed && (
         <div
-          className="text-[10px] font-black uppercase tracking-widest mb-4"
-          style={{ color: c.muted }}
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6"
+          style={{ background: "rgba(0,0,0,0.92)", backdropFilter: "blur(10px)" }}
+          onClick={() => setZoomed(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoomed.title}
         >
-          Event Timeline
+          <button
+            type="button"
+            onClick={() => setZoomed(null)}
+            aria-label="Close poster"
+            className="absolute top-4 right-4 w-11 h-11 rounded-full flex items-center justify-center text-white cursor-pointer"
+            style={{ background: "rgba(255,255,255,0.15)" }}
+          >
+            <X size={20} />
+          </button>
+          <img
+            src={zoomed.image}
+            alt={zoomed.title}
+            className="max-w-full max-h-[90vh] w-auto h-auto object-contain rounded-2xl shadow-2xl"
+            style={{ border: `1px solid ${c.orange}55` }}
+            onClick={(e) => e.stopPropagation()}
+          />
         </div>
-        <div className="flex items-center gap-0 overflow-x-auto">
-          {TIMELINE.map((step, i) => (
-            <div key={step} className="flex items-center shrink-0">
-              <div className="flex flex-col items-center gap-1.5">
-                <div
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black"
-                  style={{ background: c.orange, color: "#fff" }}
-                >
-                  {i + 1}
-                </div>
-                <div
-                  className="text-[10px] font-semibold text-center whitespace-nowrap"
-                  style={{ color: c.text }}
-                >
-                  {step}
-                </div>
-              </div>
-              {i < TIMELINE.length - 1 && (
-                <div
-                  className="w-8 sm:w-12 h-[2px] shrink-0 mx-1"
-                  style={{ background: `${c.orange}44` }}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+      )}
+    </Section>
   );
 }
 
