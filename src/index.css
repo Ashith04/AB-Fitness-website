@@ -609,10 +609,20 @@ html.theme-switching *::after {
   animation: orbit-pulse 4s ease-in-out infinite;
 }
 
+/* ── INSTAGRAM REELS STORY RING ── */
+.ig-ring-spin {
+  animation: protein-orbit-spin 8s linear infinite;
+}
+.ig-ring-counter {
+  animation: protein-orbit-counter 8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .protein-orbit-track,
   .protein-orbit-item,
-  .orbit-glow-ring {
+  .orbit-glow-ring,
+  .ig-ring-spin,
+  .ig-ring-counter {
     animation: none !important;
   }
 }

@@ -14,6 +14,11 @@ import akshithaImg from "@/imports/Akshitha.jpeg";
 import prakashImg from "@/imports/Prakash P.jpeg";
 import vishnuImg from "@/imports/Vishnu.jpeg";
 import gymVideo from "@/imports/Derelekatte video.mp4";
+import reelVideo1 from "@/imports/ab_fit_1.mp4";
+import reelVideo2 from "@/imports/ab_fit_2.mp4";
+import reelVideo3 from "@/imports/ab_fit_3.mp4";
+import reelVideo4 from "@/imports/ab_fit_4.mp4";
+import proteinHubBgVideo from "@/imports/ab_fit_5.mp4";
 import abtImg from "@/imports/ABabt.jpeg";
 import eventFlyerImg from "@/imports/eventcard.png";
 import upcomingEvent1Img from "@/imports/upcoming event1.jpeg";
@@ -22,6 +27,7 @@ import FreeTrialModal from "@/components/FreeTrialModal";
 import MobileQuickBar from "@/components/MobileQuickBar";
 import GoogleReviewsBadge from "@/components/GoogleReviewsBadge";
 import FitnessCalculator from "@/components/FitnessCalculator";
+import InstagramReelsCarousel, { type ReelItem } from "@/components/InstagramReelsCarousel";
 
 // ─── THEME SYSTEM ─────────────────────────────────────────────────────────────
 type Colors = {
@@ -2137,6 +2143,62 @@ function About() {
   );
 }
 
+// ─── INSTAGRAM REELS SHOWCASE ────────────────────────────────────────────────
+const DERELAKATTE_REELS: ReelItem[] = [
+  {
+    id: "ab-fit-reel-1",
+    src: reelVideo1,
+    title: "AB Fitness Hub Highlights",
+    subtitle: "Deralakatte · Mangalore",
+    duration: "0:15",
+    instagramUrl: "https://www.instagram.com/ab_fitness_hub_deralakatte/",
+  },
+  {
+    id: "ab-fit-reel-2",
+    src: reelVideo2,
+    title: "Inside the Gym Floor",
+    subtitle: "Strength · Cardio · Energy",
+    duration: "1:23",
+    instagramUrl: "https://www.instagram.com/ab_fitness_hub_deralakatte/",
+  },
+  {
+    id: "ab-fit-reel-3",
+    src: reelVideo3,
+    title: "Training Vibes & Community",
+    subtitle: "Deralakatte · Mangalore",
+    duration: "0:37",
+    instagramUrl: "https://www.instagram.com/ab_fitness_hub_deralakatte/",
+  },
+  {
+    id: "ab-fit-reel-4",
+    src: reelVideo4,
+    title: "Sweat, Focus & Results",
+    subtitle: "Workout Reel · AB Fitness Hub",
+    duration: "0:28",
+    instagramUrl: "https://www.instagram.com/ab_fitness_hub_deralakatte/",
+  },
+];
+
+function InstagramReelsSection() {
+  const c = useC();
+  return (
+    <InstagramReelsCarousel
+      reels={DERELAKATTE_REELS}
+      handle="ab_fitness_hub_deralakatte"
+      instagramUrl="https://www.instagram.com/ab_fitness_hub_deralakatte/"
+      isDark={c.isDark}
+      orange={c.orange}
+      bg={c.bg}
+      card={c.card}
+      surface={c.surface}
+      text={c.text}
+      muted={c.muted}
+      border={c.border}
+      logoSrc={logoImg}
+    />
+  );
+}
+
 // ─── PROTEIN HUB PROMO ───────────────────────────────────────────────────────
 function ProteinHubPromo() {
   const c = useC();
@@ -2290,16 +2352,35 @@ function ProteinHubPromo() {
                 </div>
               </div>
 
-              {/* Right — visual panel */}
+              {/* Right — visual panel with full-bleed muted background reel */}
               <div
-                className="relative min-h-[260px] md:min-h-0 flex items-center justify-center overflow-hidden"
+                className="relative min-h-[380px] sm:min-h-[420px] md:min-h-0 flex items-center justify-center overflow-hidden bg-black"
                 style={{
-                  background: c.isDark
-                    ? "linear-gradient(135deg, #1a1000 0%, #0a0800 100%)"
-                    : "linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)",
-                  borderLeft: "1px solid #f59e0b22",
+                  borderLeft: "1px solid #f59e0b33",
                 }}
               >
+                {/* Full-bleed muted looping background reel */}
+                <video
+                  src={proteinHubBgVideo}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
+                />
+
+                {/* Warm dark-amber readability scrim over video */}
+                <div
+                  className="absolute inset-0 z-[1] pointer-events-none"
+                  style={{
+                    background: c.isDark
+                      ? "linear-gradient(180deg, rgba(16,10,0,0.48) 0%, rgba(12,7,0,0.52) 50%, rgba(8,5,0,0.78) 100%)"
+                      : "linear-gradient(180deg, rgba(24,14,0,0.34) 0%, rgba(18,10,0,0.42) 52%, rgba(12,7,0,0.72) 100%)",
+                  }}
+                />
+
                 <div className="text-center p-6 sm:p-8 relative z-10 w-full flex flex-col items-center justify-center">
                   {/* Orbit Stage: Central Cup + 4 Revolving Badges */}
                   <div className="protein-orbit-stage relative w-[270px] h-[270px] sm:w-[290px] sm:h-[290px] flex items-center justify-center mx-auto mb-4 select-none">
@@ -2309,10 +2390,9 @@ function ProteinHubPromo() {
                       style={{
                         width: "205px",
                         height: "205px",
-                        border: "1.5px dashed rgba(245, 158, 11, 0.4)",
-                        boxShadow: c.isDark
-                          ? "0 0 25px rgba(245, 158, 11, 0.15), inset 0 0 25px rgba(245, 158, 11, 0.08)"
-                          : "0 0 20px rgba(245, 158, 11, 0.18)",
+                        border: "1.5px dashed rgba(251, 191, 36, 0.65)",
+                        boxShadow:
+                          "0 0 28px rgba(245, 158, 11, 0.28), inset 0 0 24px rgba(245, 158, 11, 0.12)",
                       }}
                     />
 
@@ -2501,16 +2581,19 @@ function ProteinHubPromo() {
                     style={{
                       fontFamily: "Barlow Condensed, sans-serif",
                       fontSize: "clamp(1.6rem, 3vw, 2.2rem)",
-                      color: "#f59e0b",
+                      color: "#fbbf24",
                       letterSpacing: "0.1em",
-                      textShadow: c.isDark ? "0 0 30px #f59e0b88" : "none",
+                      textShadow: "0 2px 22px rgba(0,0,0,0.75), 0 0 28px rgba(245,158,11,0.55)",
                     }}
                   >
                     AB Protein Hub
                   </div>
                   <div
-                    className="text-[12px] mt-2 font-medium uppercase tracking-widest"
-                    style={{ color: c.muted }}
+                    className="text-[12px] mt-2 font-semibold uppercase tracking-widest"
+                    style={{
+                      color: "rgba(255,255,255,0.9)",
+                      textShadow: "0 1px 10px rgba(0,0,0,0.8)",
+                    }}
                   >
                     Deralakatte · Mangalore
                   </div>
@@ -2518,9 +2601,9 @@ function ProteinHubPromo() {
 
                 {/* Ambient glow */}
                 <div
-                  className="absolute inset-0 pointer-events-none"
+                  className="absolute inset-0 z-[2] pointer-events-none"
                   style={{
-                    background: "radial-gradient(circle at 50% 50%, #f59e0b18 0%, transparent 65%)",
+                    background: "radial-gradient(circle at 50% 50%, #f59e0b24 0%, transparent 65%)",
                   }}
                 />
               </div>
@@ -6003,6 +6086,7 @@ function AppInner() {
       <Hero onOpenTrial={() => setTrialModalOpen(true)} />
       <Ticker />
       <About />
+      <InstagramReelsSection />
       <ProteinHubPromo />
       <Programs />
       <HowWeWork />
