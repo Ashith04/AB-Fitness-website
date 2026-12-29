@@ -1,362 +1,487 @@
 import { useState, useId } from "react";
-import { Activity, Flame, Dumbbell, Target, RotateCcw } from "lucide-react";
+import { ArrowRight, RotateCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import reel4Bg from "@/imports/ab_fit_4.mp4";
 
 export type FitnessCalculatorProps = {
   isDark?: boolean;
   onBookTrial?: () => void;
 };
 
+type Goal = "fat_loss" | "muscle_gain" | "strength";
+
+const GOAL_OPTIONS: { id: Goal; label: string }[] = [
+  { id: "fat_loss", label: "Fat Loss" },
+  { id: "muscle_gain", label: "Muscle Gain" },
+  { id: "strength", label: "Strength" },
+];
+
 export default function FitnessCalculator({ isDark = true, onBookTrial }: FitnessCalculatorProps) {
   const navigate = useNavigate();
-  const heightInputId = useId();
-  const weightInputId = useId();
+  const ageId = useId();
+  const heightId = useId();
+  const weightId = useId();
+
+  const [gender, setGender] = useState<"male" | "female">("male");
+  const [goal, setGoal] = useState<Goal>("muscle_gain");
+  const [age, setAge] = useState<number>(25);
   const [height, setHeight] = useState<number>(172); // cm
   const [weight, setWeight] = useState<number>(70); // kg
-  const [gender, setGender] = useState<"male" | "female">("male");
-  const [goal, setGoal] = useState<"fat_loss" | "muscle_gain" | "strength">("muscle_gain");
 
-  // Calculate BMI
+  // Palette (restrained monochrome + single brand accent)
+  const accent = isDark ? "#ff4800" : "#d93c08";
+  const surface = isDark ? "#111111" : "#ffffff";
+  const subtleBg = isDark ? "#181818" : "#f5f5f5";
+  const border = isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+  const trackBg = isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)";
+  const text = isDark ? "#f5f5f5" : "#111111";
+  const muted = isDark ? "#999999" : "#666666";
+  const activeSegBg = isDark ? "#f5f5f5" : "#111111";
+  const activeSegText = isDark ? "#111111" : "#ffffff";
+
+  // BMI calculation
   const heightInMeters = height / 100;
   const bmi = Number((weight / (heightInMeters * heightInMeters)).toFixed(1));
 
-  // Determine Category
-  let category = "Optimal Athletic";
-  let categoryColor = "#22c55e"; // Green
-  let advice = "Great baseline! Focus on progressive overload and progressive hypertrophy.";
+  // Category & status dot color
+  let category = "Healthy";
+  let dotColor = "#16a34a";
+  let advice =
+    "Solid baseline for lean muscle gain. Prioritize progressive overload and steady daily protein.";
 
   if (bmi < 18.5) {
-    category = "Lean / Underweight";
-    categoryColor = "#00d4ff"; // Cyan
+    category = "Underweight";
+    dotColor = "#0284c7";
     advice =
-      "Recommend caloric surplus and heavy compound strength training to build functional muscle.";
-  } else if (bmi >= 18.5 && bmi < 24.9) {
-    category = "Optimal Fitness Zone";
-    categoryColor = "#22c55e"; // Green
-    advice = "Ideal athletic composition! Target lean muscle gains with high-protein nutrition.";
-  } else if (bmi >= 24.9 && bmi < 29.9) {
-    category = "Athletic Solid / Overweight";
-    categoryColor = "#f59e0b"; // Amber
+      "Focus on a gentle calorie surplus, compound strength work, and consistent protein intake.";
+  } else if (bmi >= 18.5 && bmi < 25) {
+    category = "Optimal";
+    dotColor = "#16a34a";
     advice =
-      "In athletes, this is common with high muscle density. Pair weight training with high-intensity cardio.";
+      "Solid baseline for lean muscle gain. Prioritize progressive overload and steady daily protein.";
+  } else if (bmi >= 25 && bmi < 30) {
+    category = "Overweight";
+    dotColor = "#d97706";
+    advice =
+      "Common for muscular frames too. Pair heavy resistance training with structured weekly cardio.";
   } else {
-    category = "High Mass";
-    categoryColor = "#ef4444"; // Red
+    category = "High";
+    dotColor = "#dc2626";
     advice =
-      "Structured fat-loss resistance training, caloric deficit, and 1-on-1 personal guidance recommended.";
+      "A guided calorie deficit, resistance training, and regular check-ins will give the best results.";
   }
 
-  // Calculate Protein Target (1.6 - 2.0g per kg)
-  const proteinTarget = Math.round(weight * (goal === "muscle_gain" ? 2.0 : 1.8));
+  // Map BMI (15..38) to 0..100% along the spectrum bar
+  const bmiPct = Math.max(0, Math.min(100, ((bmi - 15) / (38 - 15)) * 100));
 
-  // Estimated daily calorie target
+  // Mifflin-St Jeor BMR & TDEE
   const bmr =
     gender === "male"
-      ? 10 * weight + 6.25 * height - 5 * 25 + 5
-      : 10 * weight + 6.25 * height - 5 * 25 - 161;
+      ? 10 * weight + 6.25 * height - 5 * age + 5
+      : 10 * weight + 6.25 * height - 5 * age - 161;
   const tdee = Math.round(bmr * 1.45);
   const targetCalories =
     goal === "fat_loss" ? tdee - 450 : goal === "muscle_gain" ? tdee + 350 : tdee;
+  const proteinTarget = Math.round(weight * (goal === "muscle_gain" ? 2.0 : 1.8));
+
+  const sliderStyle = (val: number, min: number, max: number) => {
+    const pct = ((val - min) / (max - min)) * 100;
+    return {
+      background: `linear-gradient(to right, ${accent} 0%, ${accent} ${pct}%, ${trackBg} ${pct}%, ${trackBg} 100%)`,
+    };
+  };
+
+  const handleReset = () => {
+    setGender("male");
+    setGoal("muscle_gain");
+    setAge(25);
+    setHeight(172);
+    setWeight(70);
+  };
 
   return (
     <div
-      className="rounded-[28px] p-6 sm:p-10 border transition-all"
+      className="rounded-[24px] overflow-hidden"
       style={{
-        background: isDark ? "#0f0f0f" : "#ffffff",
-        borderColor: isDark ? "rgba(255, 72, 0, 0.2)" : "rgba(217, 60, 8, 0.15)",
-        color: isDark ? "#f0f0f0" : "#0d0d0d",
-        boxShadow: isDark ? "0 10px 40px rgba(0,0,0,0.5)" : "0 4px 24px rgba(0,0,0,0.06)",
+        background: surface,
+        border: `1px solid ${border}`,
+        color: text,
+        boxShadow: isDark ? "0 16px 48px rgba(0,0,0,0.45)" : "0 8px 32px rgba(0,0,0,0.05)",
       }}
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      {/* Clean Header */}
+      <div
+        className="px-6 sm:px-10 pt-8 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+        style={{ borderBottom: `1px solid ${border}` }}
+      >
         <div>
-          <div
-            className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-2"
-            style={{
-              background: "rgba(255, 72, 0, 0.12)",
-              color: "#ff4800",
-            }}
+          <p
+            className="text-[11px] font-semibold uppercase tracking-[0.22em] mb-2"
+            style={{ color: accent }}
           >
-            <Activity size={13} />
-            <span>Athletic Tools</span>
-          </div>
+            Body Calculator
+          </p>
           <h3
-            className="text-2xl sm:text-3xl font-black uppercase tracking-tight"
-            style={{ fontFamily: "Barlow Condensed, sans-serif" }}
+            className="text-3xl sm:text-4xl font-black uppercase leading-none tracking-tight"
+            style={{ fontFamily: "Barlow Condensed, sans-serif", color: text }}
           >
-            BMI & Fitness Target Calculator
+            Find Your Baseline
           </h3>
-          <p className="text-xs sm:text-sm opacity-70 mt-1">
-            Calculate your fitness baseline and get personalized training recommendations for AB
-            Fitness Hub.
+          <p className="text-[13px] mt-2" style={{ color: muted }}>
+            Estimate your BMI, daily calories, and protein target in seconds.
           </p>
         </div>
 
         <button
-          onClick={() => {
-            setHeight(172);
-            setWeight(70);
-            setGoal("muscle_gain");
-          }}
-          className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs font-semibold opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
+          type="button"
+          onClick={handleReset}
+          className="self-start sm:self-auto inline-flex items-center gap-1.5 text-[12px] font-medium cursor-pointer transition-opacity hover:opacity-100 opacity-65 bg-transparent border-0"
+          style={{ color: text }}
         >
-          <RotateCcw size={12} /> Reset
+          <RotateCcw size={13} /> Reset
         </button>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-8 items-start">
-        {/* Left Form: Inputs (7 cols) */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* Gender & Goal Selector */}
-          <div className="grid grid-cols-2 gap-3">
+      {/* Two-column Split with Single Hairline Divider */}
+      <div className="grid lg:grid-cols-[1.15fr_0.85fr]">
+        {/* Left: Controls */}
+        <div className="p-6 sm:p-10 space-y-8">
+          {/* Sex + Goal Row */}
+          <div className="grid sm:grid-cols-[auto_1fr] gap-5 items-end">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider mb-2 opacity-80">
-                Biological Sex
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setGender("male")}
-                  className="py-2 text-xs font-bold rounded-xl border transition-all text-center cursor-pointer"
-                  style={{
-                    background: gender === "male" ? "#ff4800" : isDark ? "#181818" : "#f0f0f0",
-                    color: gender === "male" ? "#fff" : isDark ? "#f0f0f0" : "#111",
-                    borderColor: gender === "male" ? "#ff4800" : isDark ? "#282828" : "#e0e0e0",
-                  }}
-                >
-                  Male
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGender("female")}
-                  className="py-2 text-xs font-bold rounded-xl border transition-all text-center cursor-pointer"
-                  style={{
-                    background: gender === "female" ? "#ff4800" : isDark ? "#181818" : "#f0f0f0",
-                    color: gender === "female" ? "#fff" : isDark ? "#f0f0f0" : "#111",
-                    borderColor: gender === "female" ? "#ff4800" : isDark ? "#282828" : "#e0e0e0",
-                  }}
-                >
-                  Female
-                </button>
+              <span
+                className="block text-[11px] font-semibold uppercase tracking-[0.14em] mb-2.5"
+                style={{ color: muted }}
+              >
+                Sex
+              </span>
+              <div
+                className="inline-flex p-1 rounded-full"
+                style={{ background: subtleBg, border: `1px solid ${border}` }}
+              >
+                {(["male", "female"] as const).map((g) => {
+                  const active = gender === g;
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => setGender(g)}
+                      className="px-4 py-1.5 rounded-full text-[12px] font-semibold capitalize transition-colors cursor-pointer"
+                      style={{
+                        background: active ? activeSegBg : "transparent",
+                        color: active ? activeSegText : muted,
+                      }}
+                    >
+                      {g}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider mb-2 opacity-80">
-                Primary Goal
-              </label>
-              <select
-                value={goal}
-                onChange={(e) => setGoal(e.target.value as any)}
-                className="w-full py-2 px-3 text-xs font-bold rounded-xl border outline-none"
-                style={{
-                  background: isDark ? "#181818" : "#f0f0f0",
-                  borderColor: isDark ? "#282828" : "#e0e0e0",
-                  color: isDark ? "#f0f0f0" : "#111",
-                }}
+              <span
+                className="block text-[11px] font-semibold uppercase tracking-[0.14em] mb-2.5"
+                style={{ color: muted }}
               >
-                <option value="muscle_gain">Muscle Building</option>
-                <option value="fat_loss">Fat Loss & Cut</option>
-                <option value="strength">Strength & Power</option>
-              </select>
+                Goal
+              </span>
+              <div
+                className="grid grid-cols-3 p-1 rounded-full"
+                style={{ background: subtleBg, border: `1px solid ${border}` }}
+              >
+                {GOAL_OPTIONS.map((opt) => {
+                  const active = goal === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setGoal(opt.id)}
+                      className="py-1.5 px-2 rounded-full text-[12px] font-semibold whitespace-nowrap transition-colors cursor-pointer"
+                      style={{
+                        background: active ? activeSegBg : "transparent",
+                        color: active ? activeSegText : muted,
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          {/* Height Slider */}
-          <div
-            className="p-4 rounded-2xl border"
-            style={{
-              background: isDark ? "#141414" : "#f9f9f9",
-              borderColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
-            }}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <label
-                htmlFor={heightInputId}
-                className="text-xs font-bold uppercase tracking-wider opacity-80"
-              >
-                Height
-              </label>
-              <span className="text-sm font-black text-orange-500">
-                {height} cm{" "}
-                <span className="opacity-60 text-xs font-normal">
-                  ({(height / 30.48).toFixed(1)} ft)
-                </span>
-              </span>
+          {/* Hairline Sliders */}
+          <div className="space-y-6 pt-1">
+            {/* Height */}
+            <div>
+              <div className="flex items-baseline justify-between mb-3">
+                <label
+                  htmlFor={heightId}
+                  className="text-[12px] font-semibold uppercase tracking-[0.12em]"
+                  style={{ color: muted }}
+                >
+                  Height
+                </label>
+                <div className="tabular-nums">
+                  <span className="text-[19px] font-bold">{height}</span>
+                  <span className="text-[12px] ml-1" style={{ color: muted }}>
+                    cm · {(height / 30.48).toFixed(1)} ft
+                  </span>
+                </div>
+              </div>
+              <input
+                id={heightId}
+                type="range"
+                min={130}
+                max={220}
+                value={height}
+                onChange={(e) => setHeight(Number(e.target.value))}
+                className="calc-range"
+                style={sliderStyle(height, 130, 220)}
+              />
             </div>
-            <input
-              id={heightInputId}
-              type="range"
-              min="130"
-              max="220"
-              value={height}
-              onChange={(e) => setHeight(Number(e.target.value))}
-              className="w-full accent-orange-500 cursor-pointer"
-            />
-            <div className="flex justify-between text-[10px] opacity-40 mt-1">
-              <span>130 cm</span>
-              <span>175 cm</span>
-              <span>220 cm</span>
-            </div>
-          </div>
 
-          {/* Weight Slider */}
-          <div
-            className="p-4 rounded-2xl border"
-            style={{
-              background: isDark ? "#141414" : "#f9f9f9",
-              borderColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
-            }}
-          >
-            <div className="flex items-center justify-between mb-2">
-              <label
-                htmlFor={weightInputId}
-                className="text-xs font-bold uppercase tracking-wider opacity-80"
-              >
-                Current Weight
-              </label>
-              <span className="text-sm font-black text-orange-500">
-                {weight} kg{" "}
-                <span className="opacity-60 text-xs font-normal">
-                  ({Math.round(weight * 2.20462)} lbs)
-                </span>
-              </span>
+            {/* Weight */}
+            <div className="pt-5" style={{ borderTop: `1px solid ${border}` }}>
+              <div className="flex items-baseline justify-between mb-3">
+                <label
+                  htmlFor={weightId}
+                  className="text-[12px] font-semibold uppercase tracking-[0.12em]"
+                  style={{ color: muted }}
+                >
+                  Weight
+                </label>
+                <div className="tabular-nums">
+                  <span className="text-[19px] font-bold">{weight}</span>
+                  <span className="text-[12px] ml-1" style={{ color: muted }}>
+                    kg · {Math.round(weight * 2.20462)} lbs
+                  </span>
+                </div>
+              </div>
+              <input
+                id={weightId}
+                type="range"
+                min={40}
+                max={160}
+                value={weight}
+                onChange={(e) => setWeight(Number(e.target.value))}
+                className="calc-range"
+                style={sliderStyle(weight, 40, 160)}
+              />
             </div>
-            <input
-              id={weightInputId}
-              type="range"
-              min="40"
-              max="160"
-              value={weight}
-              onChange={(e) => setWeight(Number(e.target.value))}
-              className="w-full accent-orange-500 cursor-pointer"
-            />
-            <div className="flex justify-between text-[10px] opacity-40 mt-1">
-              <span>40 kg</span>
-              <span>80 kg</span>
-              <span>160 kg</span>
+
+            {/* Age */}
+            <div className="pt-5" style={{ borderTop: `1px solid ${border}` }}>
+              <div className="flex items-baseline justify-between mb-3">
+                <label
+                  htmlFor={ageId}
+                  className="text-[12px] font-semibold uppercase tracking-[0.12em]"
+                  style={{ color: muted }}
+                >
+                  Age
+                </label>
+                <div className="tabular-nums">
+                  <span className="text-[19px] font-bold">{age}</span>
+                  <span className="text-[12px] ml-1" style={{ color: muted }}>
+                    years
+                  </span>
+                </div>
+              </div>
+              <input
+                id={ageId}
+                type="range"
+                min={14}
+                max={75}
+                value={age}
+                onChange={(e) => setAge(Number(e.target.value))}
+                className="calc-range"
+                style={sliderStyle(age, 14, 75)}
+              />
             </div>
           </div>
         </div>
 
-        {/* Right Output Card (5 cols) */}
+        {/* Right: Clean Results Summary over muted looping Reel 4 */}
         <div
-          className="lg:col-span-5 p-6 rounded-2xl border flex flex-col justify-between"
+          className="relative p-6 sm:p-10 flex flex-col justify-between gap-8 border-t lg:border-t-0 lg:border-l overflow-hidden bg-black"
           style={{
-            background: isDark ? "#161616" : "#f6f6f6",
-            borderColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)",
+            borderColor: border,
           }}
         >
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-[10px] font-black uppercase tracking-widest opacity-60">
-                BMI Score
+          {/* Full-bleed muted looping background video (Reel 4) */}
+          <video
+            src={reel4Bg}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
+          />
+
+          {/* Cinematic dark scrim for crisp metric readability */}
+          <div
+            className="absolute inset-0 z-[1] pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(10,10,10,0.64) 0%, rgba(10,10,10,0.58) 45%, rgba(8,8,8,0.84) 100%)",
+            }}
+          />
+
+          <div className="relative z-10">
+            {/* Status line */}
+            <div className="flex items-center justify-between mb-3">
+              <span
+                className="text-[11px] font-semibold uppercase tracking-[0.16em]"
+                style={{ color: "rgba(255,255,255,0.72)" }}
+              >
+                Body Mass Index
               </span>
               <span
-                className="text-xs font-bold px-2.5 py-0.5 rounded-full"
-                style={{
-                  background: `${categoryColor}20`,
-                  color: categoryColor,
-                  border: `1px solid ${categoryColor}40`,
-                }}
+                className="inline-flex items-center gap-1.5 text-[12px] font-semibold"
+                style={{ color: "#ffffff" }}
               >
+                <span className="w-2 h-2 rounded-full" style={{ background: dotColor }} />
                 {category}
               </span>
             </div>
 
-            <div className="flex items-baseline gap-2 mb-2">
+            {/* Hero Metric */}
+            <div className="flex items-baseline gap-2 mb-5">
               <span
-                className="text-5xl font-black tracking-tight"
-                style={{ fontFamily: "Barlow Condensed, sans-serif" }}
+                className="font-black leading-none tabular-nums"
+                style={{
+                  fontFamily: "Barlow Condensed, sans-serif",
+                  fontSize: "clamp(3.75rem, 6vw, 4.75rem)",
+                  color: "#ffffff",
+                  textShadow: "0 4px 20px rgba(0,0,0,0.55)",
+                }}
               >
-                {bmi}
+                {bmi.toFixed(1)}
               </span>
-              <span className="text-xs opacity-60 font-medium">kg/m²</span>
+              <span
+                className="text-[13px] font-medium"
+                style={{ color: "rgba(255,255,255,0.72)" }}
+              >
+                kg/m²
+              </span>
             </div>
 
-            <p className="text-xs opacity-80 leading-relaxed mb-6">{advice}</p>
-
-            {/* Nutrition Targets */}
-            <div className="grid grid-cols-2 gap-2.5 mb-6">
-              <div
-                className="p-3 rounded-xl border"
-                style={{
-                  background: isDark ? "#111" : "#fff",
-                  borderColor: isDark ? "#222" : "#e5e5e5",
-                }}
-              >
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-orange-500 mb-1">
-                  <Flame size={12} /> Target Calories
-                </div>
-                <div className="text-lg font-black">{targetCalories} kcal</div>
-                <div className="text-[10px] opacity-50">Estimated / Day</div>
+            {/* Real BMI Spectrum Bar */}
+            <div className="mb-5">
+              <div className="relative h-2 w-full rounded-full overflow-hidden flex">
+                <div className="h-full" style={{ width: "15.2%", background: "#38bdf8" }} />
+                <div className="h-full" style={{ width: "28.3%", background: "#22c55e" }} />
+                <div className="h-full" style={{ width: "21.7%", background: "#f59e0b" }} />
+                <div className="h-full flex-1" style={{ background: "#ef4444" }} />
               </div>
-
+              <div className="relative h-0">
+                <div
+                  className="absolute -top-3 w-3.5 h-3.5 rounded-full transition-all duration-300"
+                  style={{
+                    left: `${bmiPct}%`,
+                    transform: "translateX(-50%)",
+                    background: "#ffffff",
+                    border: "2.5px solid #111111",
+                    boxShadow: "0 2px 8px rgba(0,0,0,0.45)",
+                  }}
+                />
+              </div>
               <div
-                className="p-3 rounded-xl border"
-                style={{
-                  background: isDark ? "#111" : "#fff",
-                  borderColor: isDark ? "#222" : "#e5e5e5",
-                }}
+                className="flex justify-between text-[10px] mt-2 tabular-nums"
+                style={{ color: "rgba(255,255,255,0.68)" }}
               >
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-cyan-500 mb-1">
-                  <Dumbbell size={12} /> Protein Target
-                </div>
-                <div className="text-lg font-black">{proteinTarget}g</div>
-                <div className="text-[10px] opacity-50">Daily Recovery</div>
+                <span>15</span>
+                <span>18.5</span>
+                <span>25</span>
+                <span>30</span>
+                <span>38</span>
               </div>
             </div>
 
-            {/* Protein Hub recommendation link */}
+            <p
+              className="text-[13px] leading-relaxed mb-7"
+              style={{ color: "rgba(255,255,255,0.85)" }}
+            >
+              {advice}
+            </p>
+
+            {/* Clean Hairline 2-Column Targets (Zero Nested Boxes) */}
             <div
-              className="p-3 rounded-xl mb-4 flex items-center justify-between text-xs"
+              className="grid grid-cols-2 gap-6 py-5"
               style={{
-                background: "rgba(0, 212, 255, 0.08)",
-                border: "1px solid rgba(0, 212, 255, 0.2)",
+                borderTop: "1px solid rgba(255,255,255,0.18)",
+                borderBottom: "1px solid rgba(255,255,255,0.18)",
               }}
             >
               <div>
-                <span className="font-bold text-cyan-400">Need recovery nutrition?</span>
-                <p className="text-[11px] opacity-70">Grab post-workout whey shakes at our cafe</p>
+                <div
+                  className="text-[11px] font-semibold uppercase tracking-[0.12em] mb-1"
+                  style={{ color: "rgba(255,255,255,0.72)" }}
+                >
+                  Daily Calories
+                </div>
+                <div className="flex items-baseline gap-1 tabular-nums">
+                  <span
+                    className="text-[30px] font-black leading-none"
+                    style={{ fontFamily: "Barlow Condensed, sans-serif", color: "#ffffff" }}
+                  >
+                    {targetCalories.toLocaleString()}
+                  </span>
+                  <span className="text-[12px]" style={{ color: "rgba(255,255,255,0.7)" }}>
+                    kcal
+                  </span>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => navigate("/protein-hub")}
-                className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500 text-black cursor-pointer hover:bg-cyan-400"
-              >
-                Menu
-              </button>
+
+              <div className="pl-6" style={{ borderLeft: "1px solid rgba(255,255,255,0.18)" }}>
+                <div
+                  className="text-[11px] font-semibold uppercase tracking-[0.12em] mb-1"
+                  style={{ color: "rgba(255,255,255,0.72)" }}
+                >
+                  Daily Protein
+                </div>
+                <div className="flex items-baseline gap-1 tabular-nums">
+                  <span
+                    className="text-[30px] font-black leading-none"
+                    style={{ fontFamily: "Barlow Condensed, sans-serif", color: "#ffffff" }}
+                  >
+                    {proteinTarget}
+                  </span>
+                  <span className="text-[12px]" style={{ color: "rgba(255,255,255,0.7)" }}>
+                    g
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Action button */}
-          {onBookTrial ? (
-            <button
-              type="button"
-              onClick={onBookTrial}
-              className="w-full py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-transform hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer"
-              style={{
-                background: "#ff4800",
-                boxShadow: "0 4px 16px rgba(255, 72, 0, 0.35)",
-              }}
-            >
-              <Target size={14} /> Discuss Workout Plan with Trainer
-            </button>
-          ) : (
+          {/* Primary CTA + Subtle Cafe Link */}
+          <div className="relative z-10 space-y-3">
             <button
               type="button"
               onClick={() => {
-                document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+                if (onBookTrial) onBookTrial();
+                else document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="w-full py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-transform hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer"
-              style={{
-                background: "#ff4800",
-                boxShadow: "0 4px 16px rgba(255, 72, 0, 0.35)",
-              }}
+              className="w-full h-12 rounded-full text-[13px] font-semibold text-white inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer"
+              style={{ background: accent }}
             >
-              <Target size={14} /> Start Training at AB Fitness
+              <span>Book a Free Assessment</span>
+              <ArrowRight size={15} />
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={() => navigate("/protein-hub")}
+              className="w-full py-1 text-[12px] font-medium cursor-pointer bg-transparent border-0 transition-opacity hover:opacity-100 opacity-80"
+              style={{ color: "#ffffff" }}
+            >
+              Explore shakes at AB Protein Hub →
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -632,6 +632,45 @@ html.theme-switching *::after {
   animation: menu-pop-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* ── CLEAN CALCULATOR SLIDERS ── */
+.calc-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+.calc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #ff4800;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.calc-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+.calc-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #ff4800;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.calc-range::-moz-range-thumb:hover {
+  transform: scale(1.12);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .protein-orbit-track,
   .protein-orbit-item,
