@@ -36,6 +36,7 @@ import FreeTrialModal from "@/components/FreeTrialModal";
 import MobileQuickBar from "@/components/MobileQuickBar";
 import GoogleReviewsBadge from "@/components/GoogleReviewsBadge";
 import FitnessCalculator from "@/components/FitnessCalculator";
+import ActionPill from "@/components/ActionPill";
 
 // ─── THEME SYSTEM ─────────────────────────────────────────────────────────────
 type Colors = {
@@ -1017,14 +1018,12 @@ function Nav({ onOpenTrial }: { onOpenTrial?: () => void }) {
 
           <ThemeToggle />
 
-          <button
-            type="button"
+          <ActionPill
+            label="Free Pass"
             onClick={() => onOpenTrial?.()}
-            className="inline-flex items-center justify-center h-9 px-5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-opacity duration-200 hover:opacity-90 cursor-pointer text-white"
-            style={{ background: c.orange }}
-          >
-            Free Pass
-          </button>
+            variant="brand"
+            size="sm"
+          />
         </div>
 
         {/* Tablet & Mobile Controls */}
@@ -1902,16 +1901,13 @@ function About() {
             ))}
           </div>
           <Reveal delay={400}>
-            <a
+            <ActionPill
+              label="Explore Programs"
               href="#programs"
-              className="inline-flex items-center gap-2 text-white font-bold text-[14px] px-7 py-4 rounded-full transition-all hover:scale-105"
-              style={{
-                background: c.orange,
-                boxShadow: c.isDark ? `0 0 24px ${c.orange}55` : `0 2px 16px ${c.orange}44`,
-              }}
-            >
-              Explore Programs <Icon name="arrow" size={18} color="#fff" />
-            </a>
+              variant={c.isDark ? "light" : "dark"}
+              direction="right"
+              size="lg"
+            />
           </Reveal>
         </div>
       </div>
@@ -4566,10 +4562,15 @@ function Newsletter() {
 
 // ─── FOOTER ───────────────────────────────────────────────────────────────────
 function Footer() {
-  const c = useC();
   const navigate = useNavigate();
+  const fText = "#ffffff";
+  const fMuted = "rgba(255,255,255,0.62)";
+  const fSubtle = "rgba(255,255,255,0.45)";
+  const fBorder = "rgba(255,255,255,0.08)";
+  const fOrange = "#ff4800";
+
   return (
-    <footer style={{ background: c.card, borderTop: `1px solid ${c.orange}22` }}>
+    <footer style={{ background: "#080808", borderTop: `1px solid ${fBorder}` }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-8">
         <div className="grid md:grid-cols-4 gap-10 mb-12">
           <div>
@@ -4581,20 +4582,20 @@ function Footer() {
                   style={{
                     fontFamily: "Barlow Condensed, sans-serif",
                     letterSpacing: "0.1em",
-                    color: c.text,
+                    color: fText,
                   }}
                 >
                   AB FITNESS HUB
                 </div>
                 <div
                   className="text-[9px] font-bold uppercase tracking-widest"
-                  style={{ color: c.orange }}
+                  style={{ color: fOrange }}
                 >
                   Kavoor · Mangalore
                 </div>
               </div>
             </div>
-            <p className="text-[12px] leading-relaxed font-light mb-5" style={{ color: c.muted }}>
+            <p className="text-[12px] leading-relaxed font-light mb-5" style={{ color: fMuted }}>
               Mangalore's premier fitness destination, transforming bodies and minds since 2016.
             </p>
             <div className="flex gap-2 flex-wrap">
@@ -4604,8 +4605,8 @@ function Footer() {
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-110 hover:-translate-y-0.5"
                 style={{
-                  background: `${c.orange}18`,
-                  border: `1px solid ${c.orange}55`,
+                  background: "rgba(255,72,0,0.12)",
+                  border: "1px solid rgba(255,72,0,0.45)",
                 }}
                 title="Instagram"
               >
@@ -4614,14 +4615,14 @@ function Footer() {
                   height="16"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke={c.orange}
+                  stroke={fOrange}
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                   <circle cx="12" cy="12" r="4" />
-                  <circle cx="17.5" cy="6.5" r="1" fill={c.orange} stroke="none" />
+                  <circle cx="17.5" cy="6.5" r="1" fill={fOrange} stroke="none" />
                 </svg>
               </a>
             </div>
@@ -4643,6 +4644,7 @@ function Footer() {
                 { label: "Kavoor Branch (Here)", href: "#hero" },
                 { label: "Deralakatte Branch", href: "/deralakatte", isRoute: true },
                 { label: "AB Protein Hub Menu", href: "/protein-hub", isRoute: true },
+                { label: "AB Music Hub", href: "/music-hub", isRoute: true },
                 { label: "Choose Branch", href: "/", isRoute: true },
               ],
             },
@@ -4659,7 +4661,7 @@ function Footer() {
             <div key={col.title}>
               <h4
                 className="font-bold text-[13px] mb-4 uppercase tracking-wider"
-                style={{ color: c.text }}
+                style={{ color: fText }}
               >
                 {col.title}
               </h4>
@@ -4671,14 +4673,14 @@ function Footer() {
                         onClick={() => navigate(l.href)}
                         className="text-[12px] font-light transition-colors text-left"
                         style={{
-                          color: c.muted,
+                          color: fMuted,
                           background: "none",
                           border: "none",
                           cursor: "pointer",
                           padding: 0,
                         }}
-                        onMouseEnter={(e) => (e.currentTarget.style.color = c.orange)}
-                        onMouseLeave={(e) => (e.currentTarget.style.color = c.muted)}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = fOrange)}
+                        onMouseLeave={(e) => (e.currentTarget.style.color = fMuted)}
                       >
                         {l.label}
                       </button>
@@ -4686,9 +4688,9 @@ function Footer() {
                       <a
                         href={l.href}
                         className="text-[12px] font-light transition-colors"
-                        style={{ color: c.muted }}
-                        onMouseEnter={(e) => (e.currentTarget.style.color = c.orange)}
-                        onMouseLeave={(e) => (e.currentTarget.style.color = c.muted)}
+                        style={{ color: fMuted }}
+                        onMouseEnter={(e) => (e.currentTarget.style.color = fOrange)}
+                        onMouseLeave={(e) => (e.currentTarget.style.color = fMuted)}
                       >
                         {l.label}
                       </a>
@@ -4702,22 +4704,22 @@ function Footer() {
         <div
           className="rounded-[18px] p-4 mb-8 flex flex-wrap gap-5"
           style={{
-            background: c.surface,
-            border: `1px solid ${c.borderFaint}`,
+            background: "rgba(255,255,255,0.04)",
+            border: `1px solid ${fBorder}`,
           }}
         >
           {[
             {
               icon: "instagram",
               val: "@abfitnesshub_official",
-              col: c.lime,
+              col: "#b3ff00",
               href: "https://www.instagram.com/abfitnesshub_official/",
             },
-            { icon: "phone", val: "+91 8660563719 ,8277299541", col: c.cyan },
+            { icon: "phone", val: "+91 8660563719 ,8277299541", col: "#00d4ff" },
             {
               icon: "location",
               val: "2nd Floor Durga Prasad Complex,Kavoor, Mangalore, Karnataka",
-              col: c.orange,
+              col: fOrange,
             },
           ].map((item) => (
             <div key={item.val} className="flex items-center gap-3">
@@ -4733,7 +4735,7 @@ function Footer() {
               ) : (
                 <Icon name={item.icon} size={16} color={item.col} />
               )}
-              <span className="text-[12px]" style={{ color: c.muted }}>
+              <span className="text-[12px]" style={{ color: fMuted }}>
                 {item.val}
               </span>
             </div>
@@ -4742,22 +4744,22 @@ function Footer() {
         <div
           className="flex flex-col sm:flex-row items-center justify-between gap-3"
           style={{
-            borderTop: `1px solid ${c.borderFaint}`,
+            borderTop: `1px solid ${fBorder}`,
             paddingTop: "1.5rem",
           }}
         >
-          <p className="text-[12px]" style={{ color: c.muted }}>
+          <p className="text-[12px]" style={{ color: fSubtle }}>
             © 2024 AB Fitness Hub,2nd Floor Durga Prasad Complex, Kavoor, Mangalore. All rights
             reserved.
           </p>
           <a
             href="#"
             className="text-[12px] transition-colors"
-            style={{ color: c.muted }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = c.text)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = c.muted)}
+            style={{ color: fSubtle }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = fText)}
+            onMouseLeave={(e) => (e.currentTarget.style.color = fSubtle)}
           >
-            Terms & Conditions
+            Terms &amp; Conditions
           </a>
         </div>
       </div>

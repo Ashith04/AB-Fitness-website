@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Dumbbell, Home, MapPin, ArrowLeft } from "lucide-react";
+import { Dumbbell, Home, MapPin, ArrowLeft, Headphones } from "lucide-react";
 import logoImg from "@/imports/image-10.png";
 
 type Colors = {
@@ -184,10 +184,10 @@ export default function NotFound() {
           <span style={{ color: c.border }}>•</span>
           <button
             onClick={() => navigate("/music-hub")}
-            className="inline-flex items-center gap-2 text-xs font-bold transition-opacity hover:opacity-80 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold transition-opacity hover:opacity-80 cursor-pointer"
             style={{ color: c.orange }}
           >
-            Music Hub 🎧
+            <Headphones size={13} /> Music Hub
           </button>
         </div>
       </div>

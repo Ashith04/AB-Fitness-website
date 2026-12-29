@@ -1,7 +1,8 @@
 import { useState, useId } from "react";
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import reel4Bg from "@/imports/ab_fit_4.mp4";
+import ActionPill from "@/components/ActionPill";
 
 export type FitnessCalculatorProps = {
   isDark?: boolean;
@@ -460,18 +461,16 @@ export default function FitnessCalculator({ isDark = true, onBookTrial }: Fitnes
 
           {/* Primary CTA + Subtle Cafe Link */}
           <div className="relative z-10 space-y-3">
-            <button
-              type="button"
+            <ActionPill
+              label="Book a Free Assessment"
               onClick={() => {
                 if (onBookTrial) onBookTrial();
                 else document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="w-full h-12 rounded-full text-[13px] font-semibold text-white inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 cursor-pointer"
-              style={{ background: accent }}
-            >
-              <span>Book a Free Assessment</span>
-              <ArrowRight size={15} />
-            </button>
+              variant="light"
+              size="lg"
+              fullWidth
+            />
 
             <button
               type="button"

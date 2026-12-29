@@ -1,7 +1,8 @@
 // AB Protein Hub — Deralakatte menu page
 import { useState, useEffect, useRef, createContext, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sun, Moon, X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
+import { Sun, Moon, X, ChevronLeft, ChevronRight, ZoomIn, Headphones } from "lucide-react";
+import ActionPill from "@/components/ActionPill";
 import logoImg from "@/imports/image-10.png";
 import menuPhotoImg from "@/imports/AB fitness menu.png";
 import heroBgVideo from "@/imports/ab_fit_5.mp4";
@@ -332,30 +333,21 @@ function Nav() {
         </button>
 
         {/* Desktop right */}
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden md:flex items-center gap-3">
           <ThemeToggle />
-          <button
+          <ActionPill
+            label="Music Hub"
             onClick={() => navigate("/music-hub")}
-            className="inline-flex items-center gap-1.5 font-semibold text-[13px] px-4 py-2 rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer"
-            style={{
-              borderColor: `${c.orange}44`,
-              background: `${c.orange}12`,
-              color: c.orange,
-            }}
-          >
-            Music Hub 🎧
-          </button>
-          <button
+            variant={c.isDark ? "outline-dark" : "outline-light"}
+            size="sm"
+          />
+          <ActionPill
+            label="Back to Gym"
             onClick={() => navigate("/deralakatte")}
-            className="inline-flex items-center gap-2 font-semibold text-[13px] px-5 py-2.5 rounded-full transition-all duration-200 hover:scale-105"
-            style={{
-              background: c.orange,
-              color: "#fff",
-              boxShadow: c.isDark ? `0 0 20px ${c.orange}55` : `0 2px 12px ${c.orange}55`,
-            }}
-          >
-            ← Back to Gym
-          </button>
+            variant={c.isDark ? "light" : "dark"}
+            direction="left"
+            size="sm"
+          />
         </div>
 
         {/* Mobile hamburger */}
@@ -390,25 +382,28 @@ function Nav() {
       >
         <div className="px-6 py-4 flex flex-col gap-4">
           <button
+            type="button"
             onClick={() => {
               setOpen(false);
               navigate("/music-hub");
             }}
-            className="font-semibold text-sm text-left"
-            style={{ color: c.orange, background: "none", border: "none", cursor: "pointer" }}
+            className="inline-flex items-center gap-2 font-semibold text-sm text-left cursor-pointer"
+            style={{ color: c.text, background: "none", border: "none" }}
           >
-            AB Music Hub 🎧
+            <Headphones size={15} style={{ color: c.orange }} /> Music Hub
           </button>
-          <button
-            onClick={() => {
-              setOpen(false);
-              navigate("/deralakatte");
-            }}
-            className="font-semibold text-sm text-left"
-            style={{ color: c.orange, background: "none", border: "none", cursor: "pointer" }}
-          >
-            ← Back to Gym
-          </button>
+          <div className="pt-1">
+            <ActionPill
+              label="Back to Gym"
+              onClick={() => {
+                setOpen(false);
+                navigate("/deralakatte");
+              }}
+              variant={c.isDark ? "light" : "dark"}
+              direction="left"
+              size="sm"
+            />
+          </div>
         </div>
       </div>
     </nav>
@@ -1043,18 +1038,26 @@ function MenuSection() {
             </div>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
-            <div
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-[12px] font-bold text-[13px]"
+            <a
+              href="https://www.swiggy.com/search?query=AB%20Protein%20Hub%20Deralakatte"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-[12px] font-bold text-[13px] transition-transform hover:scale-105 cursor-pointer"
               style={{ background: "#fc8019", color: "#fff" }}
+              title="Open AB Protein Hub on Swiggy"
             >
               <SvgIcon name="delivery" size={14} color="#fff" /> Swiggy
-            </div>
-            <div
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-[12px] font-bold text-[13px]"
+            </a>
+            <a
+              href="https://www.zomato.com/mangalore/restaurants?q=AB%20Protein%20Hub"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-[12px] font-bold text-[13px] transition-transform hover:scale-105 cursor-pointer"
               style={{ background: "#e23744", color: "#fff" }}
+              title="Open AB Protein Hub on Zomato"
             >
               <SvgIcon name="menu" size={14} color="#fff" /> Zomato
-            </div>
+            </a>
           </div>
         </div>
 
@@ -1268,46 +1271,42 @@ function Footer() {
   const navigate = useNavigate();
   return (
     <footer
-      className="py-8 px-4 text-center"
-      style={{ background: c.surface, borderTop: `1px solid ${c.border}` }}
+      className="py-10 px-4 text-center"
+      style={{ background: "#080808", borderTop: "1px solid rgba(255,255,255,0.08)" }}
     >
       <img
         src={logoImg}
         alt="AB Fitness Hub"
-        width={36}
-        height={36}
+        width={38}
+        height={38}
         className="rounded-full object-cover mx-auto mb-3"
-        style={{ boxShadow: `0 0 0 1.5px ${c.orange}66` }}
+        style={{ boxShadow: `0 0 0 1.5px ${c.orange}88` }}
       />
       <div
-        className="font-black text-[14px] uppercase tracking-wider mb-1"
-        style={{ fontFamily: "Barlow Condensed, sans-serif", color: c.text }}
+        className="font-black text-[15px] uppercase tracking-wider mb-1 text-white"
+        style={{ fontFamily: "Barlow Condensed, sans-serif" }}
       >
         AB Protein Hub
       </div>
       <div
-        className="text-[11px] mb-4 flex items-center justify-center gap-1.5"
-        style={{ color: c.muted }}
+        className="text-[11px] mb-5 flex items-center justify-center gap-1.5 flex-wrap"
+        style={{ color: "rgba(255,255,255,0.65)" }}
       >
-        <SvgIcon name="location" size={12} color={c.muted} /> Hotel Plaza Avenue, Deralakatte,
-        Mangalore
+        <SvgIcon name="location" size={12} color="rgba(255,255,255,0.65)" /> Hotel Plaza Avenue,
+        Deralakatte, Mangalore
         <span className="mx-1">·</span>
-        <SvgIcon name="phone" size={12} color={c.muted} /> 8075506251
+        <SvgIcon name="phone" size={12} color="rgba(255,255,255,0.65)" /> 8075506251
       </div>
-      <button
-        onClick={() => navigate("/deralakatte")}
-        className="inline-flex items-center gap-2 font-semibold text-[13px] px-5 py-2.5 rounded-full transition-all hover:scale-105"
-        style={{
-          background: c.orange,
-          color: "#fff",
-          border: "none",
-          cursor: "pointer",
-          boxShadow: c.isDark ? `0 0 16px ${c.orange}44` : "none",
-        }}
-      >
-        ← Back to AB Fitness Hub
-      </button>
-      <p className="text-[11px] mt-4" style={{ color: c.muted }}>
+      <div className="flex justify-center">
+        <ActionPill
+          label="Back to AB Fitness Hub"
+          onClick={() => navigate("/deralakatte")}
+          variant="light"
+          direction="left"
+          size="md"
+        />
+      </div>
+      <p className="text-[11px] mt-5" style={{ color: "rgba(255,255,255,0.45)" }}>
         © 2026 AB Fitness Hub, Deralakatte. All rights reserved.
       </p>
     </footer>

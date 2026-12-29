@@ -1,7 +1,8 @@
 // Branch Selector - AB Fitness multi-branch landing
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { MapPin, Dumbbell } from "lucide-react";
+import { MapPin, Dumbbell, Coffee, Headphones } from "lucide-react";
+import ActionPill from "@/components/ActionPill";
 import logoImg from "@/imports/image-10.png";
 import GymStatusBadge from "@/components/GymStatusBadge";
 import FreeTrialModal from "@/components/FreeTrialModal";
@@ -525,10 +526,10 @@ function BranchSelectorContent() {
                 >
                   <div className="flex items-start gap-3.5">
                     <div
-                      className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-xl"
-                      style={{ background: "rgba(0, 122, 170, 0.1)" }}
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
+                      style={{ background: "rgba(0, 122, 170, 0.1)", color: c.cyan }}
                     >
-                      🥤
+                      <Coffee size={20} strokeWidth={2} />
                     </div>
                     <div>
                       <div className="text-[10px] font-black uppercase tracking-widest" style={{ color: c.cyan }}>
@@ -554,13 +555,12 @@ function BranchSelectorContent() {
                     <span className="text-[11px] font-bold" style={{ color: c.cyan }}>
                       100% Pure Whey
                     </span>
-                    <button
+                    <ActionPill
+                      label="View Menu"
                       onClick={() => navigate("/protein-hub")}
-                      className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-white transition-transform hover:scale-105 cursor-pointer"
-                      style={{ background: c.cyan }}
-                    >
-                      View Menu
-                    </button>
+                      variant="dark"
+                      size="sm"
+                    />
                   </div>
                 </div>
 
@@ -575,10 +575,10 @@ function BranchSelectorContent() {
                 >
                   <div className="flex items-start gap-3.5">
                     <div
-                      className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-xl"
-                      style={{ background: "rgba(255, 72, 0, 0.1)" }}
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
+                      style={{ background: "rgba(255, 72, 0, 0.1)", color: c.orangeDark }}
                     >
-                      🎧
+                      <Headphones size={20} strokeWidth={2} />
                     </div>
                     <div>
                       <div className="text-[10px] font-black uppercase tracking-widest" style={{ color: c.orangeDark }}>
@@ -603,13 +603,12 @@ function BranchSelectorContent() {
                     <span className="text-[11px] font-bold" style={{ color: c.orangeDark }}>
                       120 - 165 BPM
                     </span>
-                    <button
+                    <ActionPill
+                      label="Listen Now"
                       onClick={() => navigate("/music-hub")}
-                      className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider text-white transition-transform hover:scale-105 cursor-pointer"
-                      style={{ background: c.orange }}
-                    >
-                      Listen Now
-                    </button>
+                      variant="dark"
+                      size="sm"
+                    />
                   </div>
                 </div>
               </div>

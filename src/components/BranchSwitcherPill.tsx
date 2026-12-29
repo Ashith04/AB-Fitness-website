@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { MapPin, ArrowRight } from "lucide-react";
+import { MapPin, ArrowRight, Coffee, Headphones } from "lucide-react";
 
 export type BranchSwitcherPillProps = {
   currentBranch: "kavoor" | "deralakatte";
@@ -49,22 +49,22 @@ export default function BranchSwitcherPill({
 
       <button
         onClick={() => navigate("/protein-hub")}
-        className="px-2.5 py-1 rounded-full font-bold text-[11px] transition-colors hover:text-cyan-400 cursor-pointer"
+        className="px-2.5 py-1 rounded-full font-bold text-[11px] inline-flex items-center gap-1 transition-colors hover:text-cyan-400 cursor-pointer"
         style={{ color: isDark ? "#00d4ff" : "#007aaa" }}
         title="Visit AB Protein Hub Cafe"
       >
-        Protein Hub 🥤
+        <Coffee size={12} /> Protein Hub
       </button>
 
       <span className="opacity-30">|</span>
 
       <button
         onClick={() => navigate("/music-hub")}
-        className="px-2.5 py-1 rounded-full font-bold text-[11px] transition-colors hover:text-orange-400 cursor-pointer"
+        className="px-2.5 py-1 rounded-full font-bold text-[11px] inline-flex items-center gap-1 transition-colors hover:text-orange-400 cursor-pointer"
         style={{ color: isDark ? "#ff4800" : "#d93c08" }}
         title="Listen to AB Music Hub Playlists"
       >
-        Music Hub 🎧
+        <Headphones size={12} /> Music Hub
       </button>
     </div>
   );
